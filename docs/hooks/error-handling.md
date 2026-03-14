@@ -1,13 +1,13 @@
-# Error Handling Hook
+# 錯誤處理鉤子
 
-The `onErrorOccurred` hook is called when errors occur during session execution. Use it to:
+當工作階段執行期間發生錯誤時，會呼叫 `onErrorOccurred` 鉤子。可用於：
 
-- Implement custom error logging
-- Track error patterns
-- Provide user-friendly error messages
-- Trigger alerts for critical errors
+- 實作自訂錯誤記錄
+- 追蹤錯誤模式
+- 提供對使用者友善的錯誤訊息
+- 針對重大錯誤觸發告警
 
-## Hook Signature
+## 鉤子簽章
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -99,30 +99,30 @@ public delegate Task<ErrorOccurredHookOutput?> ErrorOccurredHandler(
 
 </details>
 
-## Input
+## 輸入
 
-| Field | Type | Description |
+| 欄位 | 型別 | 說明 |
 |-------|------|-------------|
-| `timestamp` | number | Unix timestamp when the error occurred |
-| `cwd` | string | Current working directory |
-| `error` | string | Error message |
-| `errorContext` | string | Where the error occurred: `"model_call"`, `"tool_execution"`, `"system"`, or `"user_input"` |
-| `recoverable` | boolean | Whether the error can potentially be recovered from |
+| `timestamp` | number | 錯誤發生時的 Unix 時間戳 |
+| `cwd` | string | 目前工作目錄 |
+| `error` | string | 錯誤訊息 |
+| `errorContext` | string | 錯誤發生位置：`"model_call"`、`"tool_execution"`、`"system"` 或 `"user_input"` |
+| `recoverable` | boolean | 是否可能可恢復 |
 
-## Output
+## 輸出
 
-Return `null` or `undefined` to use default error handling. Otherwise, return an object with:
+回傳 `null` 或 `undefined` 以使用預設錯誤處理。否則回傳包含下列欄位的物件：
 
-| Field | Type | Description |
+| 欄位 | 型別 | 說明 |
 |-------|------|-------------|
-| `suppressOutput` | boolean | If true, don't show error output to user |
-| `errorHandling` | string | How to handle: `"retry"`, `"skip"`, or `"abort"` |
-| `retryCount` | number | Number of times to retry (if errorHandling is `"retry"`) |
-| `userNotification` | string | Custom message to show the user |
+| `suppressOutput` | boolean | 若為 true，不將錯誤輸出顯示給使用者 |
+| `errorHandling` | string | 處理方式：`"retry"`、`"skip"` 或 `"abort"` |
+| `retryCount` | number | 重試次數（`errorHandling` 為 `"retry"` 時） |
+| `userNotification` | string | 顯示給使用者的自訂訊息 |
 
-## Examples
+## 範例
 
-### Basic Error Logging
+### 基本錯誤記錄
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -251,7 +251,7 @@ var session = await client.CreateSessionAsync(new SessionConfig
 
 </details>
 
-### Send Errors to Monitoring Service
+### 將錯誤送往監控服務
 
 ```typescript
 import { captureException } from "@sentry/node"; // or your monitoring service
@@ -277,7 +277,7 @@ const session = await client.createSession({
 });
 ```
 
-### User-Friendly Error Messages
+### 使用者友善的錯誤訊息
 
 ```typescript
 const ERROR_MESSAGES: Record<string, string> = {
@@ -304,7 +304,7 @@ const session = await client.createSession({
 });
 ```
 
-### Suppress Non-Critical Errors
+### 抑制非關鍵錯誤
 
 ```typescript
 const session = await client.createSession({
@@ -321,7 +321,7 @@ const session = await client.createSession({
 });
 ```
 
-### Add Recovery Context
+### 加入復原脈絡
 
 ```typescript
 const session = await client.createSession({
@@ -352,7 +352,7 @@ The tool failed. Here are some recovery suggestions:
 });
 ```
 
-### Track Error Patterns
+### 追蹤錯誤模式
 
 ```typescript
 interface ErrorStats {
@@ -391,7 +391,7 @@ const session = await client.createSession({
 });
 ```
 
-### Alert on Critical Errors
+### 重大錯誤告警
 
 ```typescript
 const CRITICAL_CONTEXTS = ["system", "model_call"];
@@ -415,7 +415,7 @@ const session = await client.createSession({
 });
 ```
 
-### Combine with Other Hooks for Context
+### 與其他鉤子結合取得脈絡
 
 ```typescript
 const sessionContext = new Map<string, { lastTool?: string; lastPrompt?: string }>();
@@ -455,22 +455,22 @@ const session = await client.createSession({
 });
 ```
 
-## Best Practices
+## 最佳實務
 
-1. **Always log errors** - Even if you suppress them from users, keep logs for debugging.
+1. **務必記錄錯誤** - 即使你對使用者隱藏錯誤，也應保留記錄以便除錯。
 
-2. **Categorize errors** - Use `errorType` to handle different errors appropriately.
+2. **分類錯誤** - 使用 `errorType` 來妥善處理不同類型的錯誤。
 
-3. **Don't swallow critical errors** - Only suppress errors you're certain are non-critical.
+3. **不要吞掉重大錯誤** - 只抑制你確定非關鍵的錯誤。
 
-4. **Keep hooks fast** - Error handling shouldn't slow down recovery.
+4. **保持鉤子快速** - 錯誤處理不應拖慢復原流程。
 
-5. **Provide helpful context** - When errors occur, `additionalContext` can help the model recover.
+5. **提供有用脈絡** - 發生錯誤時，`additionalContext` 能協助模型復原。
 
-6. **Monitor error patterns** - Track recurring errors to identify systemic issues.
+6. **監控錯誤模式** - 追蹤重複發生的錯誤以找出系統性問題。
 
-## See Also
+## 另請參考
 
-- [Hooks Overview](./index.md)
-- [Session Lifecycle Hooks](./session-lifecycle.md)
-- [Debugging Guide](../troubleshooting/debugging.md)
+- [鉤子總覽](./index.md)
+- [工作階段生命週期鉤子](./session-lifecycle.md)
+- [除錯指南](../troubleshooting/debugging.md)

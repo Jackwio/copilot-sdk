@@ -1,12 +1,12 @@
-# Scaling & Multi-Tenancy
+# 擴充與多租戶
 
-Design your Copilot SDK deployment to serve multiple users, handle concurrent sessions, and scale horizontally across infrastructure. This guide covers session isolation patterns, scaling topologies, and production best practices.
+設計你的 Copilot SDK 部署以服務多名使用者、處理並行工作階段，並在基礎設施上水平擴充。本指南涵蓋工作階段隔離模式、擴充拓撲與生產最佳實務。
 
-**Best for:** Platform developers, SaaS builders, any deployment serving more than a handful of concurrent users.
+**最適合：** 平台開發者、SaaS 建置者、任何服務超過少量並行使用者的部署。
 
-## Core Concepts
+## 核心概念
 
-Before choosing a pattern, understand three dimensions of scaling:
+在選擇模式前，先理解擴充的三個面向：
 
 ```mermaid
 flowchart TB
@@ -24,11 +24,11 @@ flowchart TB
     style Dimensions fill:#0d1117,stroke:#58a6ff,color:#c9d1d9
 ```
 
-## Session Isolation Patterns
+## 工作階段隔離模式
 
-### Pattern 1: Isolated CLI Per User
+### 模式 1：每位使用者一個獨立 CLI
 
-Each user gets their own CLI server instance. Strongest isolation — a user's sessions, memory, and processes are completely separated.
+每位使用者都有自己的 CLI 伺服器實例。隔離性最強—使用者的工作階段、記憶體與行程完全分離。
 
 ```mermaid
 flowchart TB
@@ -58,10 +58,10 @@ flowchart TB
     style User_C fill:#0d1117,stroke:#3fb950,color:#c9d1d9
 ```
 
-**When to use:**
-- Multi-tenant SaaS where data isolation is critical
-- Users with different auth credentials
-- Compliance requirements (SOC 2, HIPAA)
+**適用情境：**
+- 需要嚴格資料隔離的多租戶 SaaS
+- 不同驗證憑證的使用者
+- 合規需求（SOC 2、HIPAA）
 
 ```typescript
 // CLI pool manager — one CLI per user
@@ -97,9 +97,9 @@ class CLIPool {
 }
 ```
 
-### Pattern 2: Shared CLI with Session Isolation
+### 模式 2：共享 CLI + 工作階段隔離
 
-Multiple users share one CLI server but have isolated sessions via unique session IDs. Lighter on resources, but weaker isolation.
+多位使用者共用一台 CLI 伺服器，但透過唯一的工作階段 ID 進行隔離。資源較省，但隔離性較弱。
 
 ```mermaid
 flowchart TB
@@ -129,10 +129,10 @@ flowchart TB
     style CLI fill:#0d1117,stroke:#3fb950,color:#c9d1d9
 ```
 
-**When to use:**
-- Internal tools with trusted users
-- Resource-constrained environments
-- Lower isolation requirements
+**適用情境：**
+- 具信任使用者的內部工具
+- 資源有限的環境
+- 較低隔離需求
 
 ```typescript
 const sharedClient = new CopilotClient({
@@ -157,9 +157,9 @@ async function resumeSessionWithAuth(
 }
 ```
 
-### Pattern 3: Shared Sessions (Collaborative)
+### 模式 3：共享工作階段（協作）
 
-Multiple users interact with the same session — like a shared chat room with Copilot.
+多位使用者互動同一個工作階段—就像與 Copilot 共用的聊天室。
 
 ```mermaid
 flowchart TB
@@ -187,12 +187,12 @@ flowchart TB
     style CLI fill:#0d1117,stroke:#3fb950,color:#c9d1d9
 ```
 
-**When to use:**
-- Team collaboration tools
-- Shared code review sessions
-- Pair programming assistants
+**適用情境：**
+- 團隊協作工具
+- 共用程式碼審查工作階段
+- Pair programming 助理
 
-> ⚠️ **Important:** The SDK doesn't provide built-in session locking. You **must** serialize access to prevent concurrent writes to the same session.
+> ⚠️ **重要：** SDK 沒有內建工作階段鎖定。你 **必須** 串行化存取，避免同一工作階段被並行寫入。
 
 ```typescript
 import Redis from "ioredis";
@@ -235,19 +235,19 @@ app.post("/team-chat", authMiddleware, async (req, res) => {
 });
 ```
 
-## Comparison of Isolation Patterns
+## 隔離模式比較
 
-| | Isolated CLI Per User | Shared CLI + Session Isolation | Shared Sessions |
+| | 每位使用者獨立 CLI | 共享 CLI + 工作階段隔離 | 共享工作階段 |
 |---|---|---|---|
-| **Isolation** | ✅ Complete | ⚠️ Logical | ❌ Shared |
-| **Resource usage** | High (CLI per user) | Low (one CLI) | Low (one CLI + session) |
-| **Complexity** | Medium | Low | High (locking) |
-| **Auth flexibility** | ✅ Per-user tokens | ⚠️ Service token | ⚠️ Service token |
-| **Best for** | Multi-tenant SaaS | Internal tools | Collaboration |
+| **隔離性** | ✅ 完整 | ⚠️ 邏輯隔離 | ❌ 共享 |
+| **資源使用** | 高（每位使用者一個 CLI） | 低（單一 CLI） | 低（單一 CLI + 共享工作階段） |
+| **複雜度** | 中 | 低 | 高（需鎖定） |
+| **驗證彈性** | ✅ 依使用者權杖 | ⚠️ 服務權杖 | ⚠️ 服務權杖 |
+| **最適合** | 多租戶 SaaS | 內部工具 | 協作 |
 
-## Horizontal Scaling
+## 水平擴充
 
-### Multiple CLI Servers Behind a Load Balancer
+### 負載平衡器後方的多個 CLI 伺服器
 
 ```mermaid
 flowchart TB
@@ -275,7 +275,7 @@ flowchart TB
     style Storage fill:#161b22,stroke:#f0883e,color:#c9d1d9
 ```
 
-**Key requirement:** Session state must be on **shared storage** so any CLI server can resume any session.
+**關鍵要求：** 工作階段狀態必須放在 **共享儲存** 中，才能讓任何 CLI 伺服器恢復任何工作階段。
 
 ```typescript
 // Route sessions to CLI servers
@@ -330,7 +330,7 @@ app.post("/chat", async (req, res) => {
 });
 ```
 
-### Sticky Sessions vs. Shared Storage
+### 黏著工作階段 vs. 共享儲存
 
 ```mermaid
 flowchart LR
@@ -354,15 +354,15 @@ flowchart LR
     style Shared fill:#0d1117,stroke:#3fb950,color:#c9d1d9
 ```
 
-**Sticky sessions** are simpler — pin users to specific CLI servers. No shared storage needed, but load distribution is uneven.
+**黏著工作階段** 較簡單—固定使用者到特定 CLI 伺服器。不需要共享儲存，但負載分配會不均。
 
-**Shared storage** enables any CLI to handle any session. Better load distribution, but requires networked storage for `~/.copilot/session-state/`.
+**共享儲存** 允許任何 CLI 處理任何工作階段。負載分配較均衡，但 `~/.copilot/session-state/` 需要網路儲存。
 
-## Vertical Scaling
+## 垂直擴充
 
-### Tuning a Single CLI Server
+### 調校單一 CLI 伺服器
 
-A single CLI server can handle many concurrent sessions. Key considerations:
+單一 CLI 伺服器可處理大量並行工作階段。關鍵考量：
 
 ```mermaid
 flowchart TB
@@ -376,7 +376,7 @@ flowchart TB
     style Resources fill:#0d1117,stroke:#58a6ff,color:#c9d1d9
 ```
 
-**Session lifecycle management** is key to vertical scaling:
+**工作階段生命週期管理** 是垂直擴充的關鍵：
 
 ```typescript
 // Limit concurrent active sessions
@@ -419,7 +419,7 @@ class SessionManager {
 }
 ```
 
-## Ephemeral vs. Persistent Sessions
+## 暫時性 vs. 持久性工作階段
 
 ```mermaid
 flowchart LR
@@ -441,9 +441,9 @@ flowchart LR
     style Persistent fill:#0d1117,stroke:#3fb950,color:#c9d1d9
 ```
 
-### Ephemeral Sessions
+### 暫時性工作階段
 
-For stateless API endpoints where each request is independent:
+適用於每個請求獨立的無狀態 API 端點：
 
 ```typescript
 app.post("/api/analyze", async (req, res) => {
@@ -462,9 +462,9 @@ app.post("/api/analyze", async (req, res) => {
 });
 ```
 
-### Persistent Sessions
+### 持久性工作階段
 
-For conversational interfaces or long-running workflows:
+適用於對話式介面或長流程：
 
 ```typescript
 // Create a resumable session
@@ -498,9 +498,9 @@ app.post("/api/chat/end", async (req, res) => {
 });
 ```
 
-## Container Deployments
+## 容器部署
 
-### Kubernetes with Persistent Storage
+### 使用持久化儲存的 Kubernetes
 
 ```yaml
 apiVersion: apps/v1
@@ -571,7 +571,7 @@ flowchart TB
     style K8s fill:#0d1117,stroke:#58a6ff,color:#c9d1d9
 ```
 
-### Azure Container Instances
+### Azure Container Instances（Azure 容器執行個體）
 
 ```yaml
 containers:
@@ -589,7 +589,7 @@ volumes:
       storageAccountName: myaccount
 ```
 
-## Production Checklist
+## 生產檢查清單
 
 ```mermaid
 flowchart TB
@@ -607,29 +607,29 @@ flowchart TB
     style Checklist fill:#0d1117,stroke:#3fb950,color:#c9d1d9
 ```
 
-| Concern | Recommendation |
+| 議題 | 建議 |
 |---------|---------------|
-| **Session cleanup** | Run periodic cleanup to delete sessions older than your TTL |
-| **Health checks** | Ping the CLI server periodically; restart if unresponsive |
-| **Storage** | Mount persistent volumes for `~/.copilot/session-state/` |
-| **Secrets** | Use your platform's secret manager (Vault, K8s Secrets, etc.) |
-| **Monitoring** | Track active session count, response latency, error rates |
-| **Locking** | Use Redis or similar for shared session access |
-| **Shutdown** | Drain active sessions before stopping CLI servers |
+| **工作階段清理** | 週期性清理，刪除超過 TTL 的工作階段 |
+| **健康檢查** | 定期 ping CLI 伺服器；無回應則重啟 |
+| **儲存** | 為 `~/.copilot/session-state/` 掛載持久化磁碟 |
+| **機密** | 使用平台的秘密管理（Vault、K8s Secrets 等） |
+| **監控** | 追蹤活躍工作階段數、回應延遲、錯誤率 |
+| **鎖定** | 共享工作階段使用 Redis 等進行鎖定 |
+| **關機** | 在停止 CLI 伺服器前排空活躍工作階段 |
 
-## Limitations
+## 限制
 
-| Limitation | Details |
+| 限制 | 說明 |
 |------------|---------|
-| **No built-in session locking** | Implement application-level locking for concurrent access |
-| **No built-in load balancing** | Use external LB or service mesh |
-| **Session state is file-based** | Requires shared filesystem for multi-server setups |
-| **30-minute idle timeout** | Sessions without activity are auto-cleaned by the CLI |
-| **CLI is single-process** | Scale by adding more CLI server instances, not threads |
+| **沒有內建工作階段鎖定** | 需在應用層實作鎖定以處理並行存取 |
+| **沒有內建負載平衡** | 使用外部 LB 或 service mesh |
+| **工作階段狀態為檔案式** | 多伺服器配置需共享檔案系統 |
+| **30 分鐘閒置逾時** | CLI 會自動清理無活動工作階段 |
+| **CLI 為單行程** | 透過增加 CLI 伺服器實例進行擴充，而非增加執行緒 |
 
-## Next Steps
+## 下一步
 
-- **[Session Persistence](../features/session-persistence.md)** — Deep dive on resumable sessions
-- **[Backend Services](./backend-services.md)** — Core server-side setup
-- **[GitHub OAuth](./github-oauth.md)** — Multi-user authentication
-- **[BYOK](../auth/byok.md)** — Use your own model provider
+- **[工作階段持久化](../features/session-persistence.md)** — 深入可恢復工作階段
+- **[後端服務](./backend-services.md)** — 核心伺服器端設定
+- **[GitHub OAuth](./github-oauth.md)** — 多使用者驗證
+- **[BYOK](../auth/byok.md)** — 使用自己的模型供應商

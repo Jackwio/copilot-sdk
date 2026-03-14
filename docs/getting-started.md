@@ -1,8 +1,8 @@
-# Build Your First Copilot-Powered App
+# 打造你的第一個 Copilot 驅動應用程式
 
-In this tutorial, you'll use the Copilot SDK to build a command-line assistant. You'll start with the basics, add streaming responses, then add custom tools - giving Copilot the ability to call your code.
+在這個教學中，你會使用 Copilot SDK 建立一個命令列助理。你會先從基礎開始，加入串流回應，再加入自訂工具—讓 Copilot 能呼叫你的程式碼。
 
-**What you'll build:**
+**你將建立：**
 
 ```
 You: What's the weather like in Seattle?
@@ -14,33 +14,33 @@ You: How about Tokyo?
 Copilot: In Tokyo it's 75°F and sunny. Great day to be outside!
 ```
 
-## Prerequisites
+## 先決條件
 
-Before you begin, make sure you have:
+開始之前，請確認你已具備：
 
-- **GitHub Copilot CLI** installed and authenticated ([Installation guide](https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli))
-- Your preferred language runtime:
-  - **Node.js** 18+ or **Python** 3.8+ or **Go** 1.21+ or **.NET** 8.0+
+- **GitHub Copilot CLI** 已安裝並完成驗證（[安裝指南](https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli)）
+- 你偏好的語言執行環境：
+  - **Node.js** 18+ 或 **Python** 3.8+ 或 **Go** 1.21+ 或 **.NET** 8.0+
 
-Verify the CLI is working:
+確認 CLI 可正常運作：
 
 ```bash
 copilot --version
 ```
 
-## Step 1: Install the SDK
+## 步驟 1：安裝 SDK
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
 
-First, create a new directory and initialize your project:
+首先建立新目錄並初始化專案：
 
 ```bash
 mkdir copilot-demo && cd copilot-demo
 npm init -y --init-type module
 ```
 
-Then install the SDK and TypeScript runner:
+接著安裝 SDK 與 TypeScript 執行器：
 
 ```bash
 npm install @github/copilot-sdk tsx
@@ -60,14 +60,14 @@ pip install github-copilot-sdk
 <details>
 <summary><strong>Go</strong></summary>
 
-First, create a new directory and initialize your module:
+首先建立新目錄並初始化模組：
 
 ```bash
 mkdir copilot-demo && cd copilot-demo
 go mod init copilot-demo
 ```
 
-Then install the SDK:
+接著安裝 SDK：
 
 ```bash
 go get github.com/github/copilot-sdk/go
@@ -78,13 +78,13 @@ go get github.com/github/copilot-sdk/go
 <details>
 <summary><strong>.NET</strong></summary>
 
-First, create a new console project:
+首先建立新的主控台專案：
 
 ```bash
 dotnet new console -n CopilotDemo && cd CopilotDemo
 ```
 
-Then add the SDK:
+接著新增 SDK：
 
 ```bash
 dotnet add package GitHub.Copilot.SDK
@@ -92,14 +92,14 @@ dotnet add package GitHub.Copilot.SDK
 
 </details>
 
-## Step 2: Send Your First Message
+## 步驟 2：送出第一則訊息
 
-Create a new file and add the following code. This is the simplest way to use the SDK—about 5 lines of code.
+建立新檔案並加入以下程式碼。這是使用 SDK 最簡單的方式—大約 5 行程式碼。
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
 
-Create `index.ts`:
+建立 `index.ts`：
 
 ```typescript
 import { CopilotClient } from "@github/copilot-sdk";
@@ -114,7 +114,7 @@ await client.stop();
 process.exit(0);
 ```
 
-Run it:
+執行：
 
 ```bash
 npx tsx index.ts
@@ -125,7 +125,7 @@ npx tsx index.ts
 <details>
 <summary><strong>Python</strong></summary>
 
-Create `main.py`:
+建立 `main.py`：
 
 ```python
 import asyncio
@@ -148,7 +148,7 @@ async def main():
 asyncio.run(main())
 ```
 
-Run it:
+執行：
 
 ```bash
 python main.py
@@ -159,7 +159,7 @@ python main.py
 <details>
 <summary><strong>Go</strong></summary>
 
-Create `main.go`:
+建立 `main.go`：
 
 ```go
 package main
@@ -196,7 +196,7 @@ func main() {
 }
 ```
 
-Run it:
+執行：
 
 ```bash
 go run main.go
@@ -207,7 +207,7 @@ go run main.go
 <details>
 <summary><strong>.NET</strong></summary>
 
-Create a new console project and add this to `Program.cs`:
+建立新的主控台專案並將以下內容加入 `Program.cs`：
 
 ```csharp
 using GitHub.Copilot.SDK;
@@ -219,7 +219,7 @@ var response = await session.SendAndWaitAsync(new MessageOptions { Prompt = "Wha
 Console.WriteLine(response?.Data.Content);
 ```
 
-Run it:
+執行：
 
 ```bash
 dotnet run
@@ -227,22 +227,22 @@ dotnet run
 
 </details>
 
-**You should see:**
+**你應該會看到：**
 
 ```
 4
 ```
 
-Congratulations! You just built your first Copilot-powered app.
+恭喜！你剛完成第一個 Copilot 驅動的應用程式。
 
-## Step 3: Add Streaming Responses
+## 步驟 3：加入串流回應
 
-Right now, you wait for the complete response before seeing anything. Let's make it interactive by streaming the response as it's generated.
+目前你會等到完整回應後才看到結果。讓我們改為在生成時串流回應，使互動更即時。
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
 
-Update `index.ts`:
+更新 `index.ts`：
 
 ```typescript
 import { CopilotClient } from "@github/copilot-sdk";
@@ -272,7 +272,7 @@ process.exit(0);
 <details>
 <summary><strong>Python</strong></summary>
 
-Update `main.py`:
+更新 `main.py`：
 
 ```python
 import asyncio
@@ -312,7 +312,7 @@ asyncio.run(main())
 <details>
 <summary><strong>Go</strong></summary>
 
-Update `main.go`:
+更新 `main.go`：
 
 ```go
 package main
@@ -365,7 +365,7 @@ func main() {
 <details>
 <summary><strong>.NET</strong></summary>
 
-Update `Program.cs`:
+更新 `Program.cs`：
 
 ```csharp
 using GitHub.Copilot.SDK;
@@ -395,16 +395,16 @@ await session.SendAndWaitAsync(new MessageOptions { Prompt = "Tell me a short jo
 
 </details>
 
-Run the code again. You'll see the response appear word by word.
+再次執行程式，你會看到回應逐字出現。
 
-### Event Subscription Methods
+### 事件訂閱方式
 
-The SDK provides methods for subscribing to session events:
+SDK 提供訂閱工作階段事件的方法：
 
-| Method | Description |
+| 方法 | 說明 |
 |--------|-------------|
-| `on(handler)` | Subscribe to all events; returns unsubscribe function |
-| `on(eventType, handler)` | Subscribe to specific event type (Node.js/TypeScript only); returns unsubscribe function |
+| `on(handler)` | 訂閱所有事件；回傳取消訂閱函式 |
+| `on(eventType, handler)` | 訂閱特定事件類型（僅 Node.js/TypeScript）；回傳取消訂閱函式 |
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -591,14 +591,14 @@ unsubscribe.Dispose();
 
 </details>
 
-## Step 4: Add a Custom Tool
+## 步驟 4：加入自訂工具
 
-Now for the powerful part. Let's give Copilot the ability to call your code by defining a custom tool. We'll create a simple weather lookup tool.
+接下來是重頭戲。讓我們透過定義自訂工具，賦予 Copilot 呼叫你程式碼的能力。我們會建立一個簡單的天氣查詢工具。
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
 
-Update `index.ts`:
+更新 `index.ts`：
 
 ```typescript
 import { CopilotClient, defineTool } from "@github/copilot-sdk";
@@ -651,7 +651,7 @@ process.exit(0);
 <details>
 <summary><strong>Python</strong></summary>
 
-Update `main.py`:
+更新 `main.py`：
 
 ```python
 import asyncio
@@ -710,7 +710,7 @@ asyncio.run(main())
 <details>
 <summary><strong>Go</strong></summary>
 
-Update `main.go`:
+更新 `main.go`：
 
 ```go
 package main
@@ -796,7 +796,7 @@ func main() {
 <details>
 <summary><strong>.NET</strong></summary>
 
-Update `Program.cs`:
+更新 `Program.cs`：
 
 ```csharp
 using GitHub.Copilot.SDK;
@@ -846,11 +846,11 @@ await session.SendAndWaitAsync(new MessageOptions
 
 </details>
 
-Run it and you'll see Copilot call your tool to get weather data, then respond with the results!
+執行後你會看到 Copilot 呼叫你的工具取得天氣資料，並用結果回應！
 
-## Step 5: Build an Interactive Assistant
+## 步驟 5：建立互動式助理
 
-Let's put it all together into a useful interactive assistant:
+把一切串起來，完成一個實用的互動式助理：
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -913,7 +913,7 @@ const prompt = () => {
 prompt();
 ```
 
-Run with:
+執行：
 
 ```bash
 npx tsx weather-assistant.ts
@@ -924,7 +924,7 @@ npx tsx weather-assistant.ts
 <details>
 <summary><strong>Python</strong></summary>
 
-Create `weather_assistant.py`:
+建立 `weather_assistant.py`：
 
 ```python
 import asyncio
@@ -985,7 +985,7 @@ async def main():
 asyncio.run(main())
 ```
 
-Run with:
+執行：
 
 ```bash
 python weather_assistant.py
@@ -996,7 +996,7 @@ python weather_assistant.py
 <details>
 <summary><strong>Go</strong></summary>
 
-Create `weather-assistant.go`:
+建立 `weather-assistant.go`：
 
 ```go
 package main
@@ -1095,7 +1095,7 @@ func main() {
 }
 ```
 
-Run with:
+執行：
 
 ```bash
 go run weather-assistant.go
@@ -1106,7 +1106,7 @@ go run weather-assistant.go
 <details>
 <summary><strong>.NET</strong></summary>
 
-Create a new console project and update `Program.cs`:
+建立新的主控台專案並更新 `Program.cs`：
 
 ```csharp
 using GitHub.Copilot.SDK;
@@ -1165,7 +1165,7 @@ while (true)
 }
 ```
 
-Run with:
+執行：
 
 ```bash
 dotnet run
@@ -1174,7 +1174,7 @@ dotnet run
 </details>
 
 
-**Example session:**
+**範例工作階段：**
 
 ```
 🌤️  Weather Assistant (type 'exit' to quit)
@@ -1192,32 +1192,32 @@ Assistant: I'll check both cities for you:
 You: exit
 ```
 
-You've built an assistant with a custom tool that Copilot can call!
+你已建立一個具有自訂工具、可讓 Copilot 呼叫的助理！
 
 ---
 
-## How Tools Work
+## 工具運作方式
 
-When you define a tool, you're telling Copilot:
-1. **What the tool does** (description)
-2. **What parameters it needs** (schema)
-3. **What code to run** (handler)
+當你定義工具時，其實是在告訴 Copilot：
+1. **工具的功能**（描述）
+2. **需要的參數**（結構）
+3. **要執行的程式碼**（處理器）
 
-Copilot decides when to call your tool based on the user's question. When it does:
-1. Copilot sends a tool call request with the parameters
-2. The SDK runs your handler function
-3. The result is sent back to Copilot
-4. Copilot incorporates the result into its response
+Copilot 會根據使用者問題判斷何時呼叫工具。當它這樣做時：
+1. Copilot 會送出帶有參數的工具呼叫請求
+2. SDK 會執行你的處理器函式
+3. 結果會送回 Copilot
+4. Copilot 會把結果納入回應
 
 ---
 
-## What's Next?
+## 下一步？
 
-Now that you've got the basics, here are more powerful features to explore:
+現在你已掌握基礎，以下是更強大的功能可探索：
 
-### Connect to MCP Servers
+### 連線到 MCP 伺服器
 
-MCP (Model Context Protocol) servers provide pre-built tools. Connect to GitHub's MCP server to give Copilot access to repositories, issues, and pull requests:
+MCP（Model Context Protocol）伺服器提供預先建立的工具。連線到 GitHub 的 MCP 伺服器，讓 Copilot 能存取儲存庫、議題與拉取請求：
 
 ```typescript
 const session = await client.createSession({
@@ -1230,11 +1230,11 @@ const session = await client.createSession({
 });
 ```
 
-📖 **[Full MCP documentation →](./features/mcp.md)** - Learn about local vs remote servers, all configuration options, and troubleshooting.
+📖 **[完整 MCP 文件 →](./features/mcp.md)** - 了解本機與遠端伺服器、所有設定選項與疑難排解。
 
-### Create Custom Agents
+### 建立自訂代理程式
 
-Define specialized AI personas for specific tasks:
+為特定任務定義專門化 AI 角色：
 
 ```typescript
 const session = await client.createSession({
@@ -1247,11 +1247,11 @@ const session = await client.createSession({
 });
 ```
 
-> **Tip:** You can also set `agent: "pr-reviewer"` in the session config to pre-select this agent from the start. See the [Custom Agents guide](./guides/custom-agents.md#selecting-an-agent-at-session-creation) for details.
+> **提示：** 你也可以在工作階段設定中加上 `agent: "pr-reviewer"` 以從一開始就預選此代理程式。詳情請見 [自訂代理程式指南](./guides/custom-agents.md#selecting-an-agent-at-session-creation)。
 
-### Customize the System Message
+### 自訂系統訊息
 
-Control the AI's behavior and personality:
+控制 AI 的行為與個性：
 
 ```typescript
 const session = await client.createSession({
@@ -1263,27 +1263,27 @@ const session = await client.createSession({
 
 ---
 
-## Connecting to an External CLI Server
+## 連線至外部 CLI 伺服器
 
-By default, the SDK automatically manages the Copilot CLI process lifecycle, starting and stopping the CLI as needed. However, you can also run the CLI in server mode separately and have the SDK connect to it. This can be useful for:
+預設情況下，SDK 會自動管理 Copilot CLI 行程生命週期，視需要啟動與停止 CLI。不過，你也可以另外以伺服器模式執行 CLI，並讓 SDK 連線至該伺服器。這在以下情況特別有用：
 
-- **Debugging**: Keep the CLI running between SDK restarts to inspect logs
-- **Resource sharing**: Multiple SDK clients can connect to the same CLI server
-- **Development**: Run the CLI with custom settings or in a different environment
+- **除錯**：在 SDK 重啟期間保持 CLI 執行，以便檢視記錄
+- **資源共享**：多個 SDK 用戶端可連線至同一個 CLI 伺服器
+- **開發**：使用自訂設定或在不同環境中執行 CLI
 
-### Running the CLI in Server Mode
+### 以伺服器模式執行 CLI
 
-Start the CLI in server mode using the `--headless` flag and optionally specify a port:
+使用 `--headless` 旗標啟動 CLI 伺服器模式，並可選擇指定埠號：
 
 ```bash
 copilot --headless --port 4321
 ```
 
-If you don't specify a port, the CLI will choose a random available port.
+若未指定埠號，CLI 會選擇一個可用的隨機埠。
 
-### Connecting the SDK to the External Server
+### 讓 SDK 連線至外部伺服器
 
-Once the CLI is running in server mode, configure your SDK client to connect to it using the "cli url" option:
+當 CLI 已在伺服器模式執行後，使用 "cli url" 選項設定 SDK 用戶端連線：
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -1397,17 +1397,17 @@ await using var session = await client.CreateSessionAsync(new()
 
 </details>
 
-**Note:** When `cli_url` / `cliUrl` / `CLIUrl` is provided, the SDK will not spawn or manage a CLI process - it will only connect to the existing server at the specified URL.
+**注意：** 提供 `cli_url` / `cliUrl` / `CLIUrl` 時，SDK 不會啟動或管理 CLI 行程—只會連線到指定 URL 的既有伺服器。
 
 ---
 
-## Telemetry & Observability
+## 遙測與可觀測性
 
-The Copilot SDK supports [OpenTelemetry](https://opentelemetry.io/) for distributed tracing. Provide a `telemetry` configuration to the client to enable trace export from the CLI process and automatic [W3C Trace Context](https://www.w3.org/TR/trace-context/) propagation between the SDK and CLI.
+Copilot SDK 支援 [OpenTelemetry](https://opentelemetry.io/) 進行分散式追蹤。提供 `telemetry` 設定即可啟用 CLI 行程的追蹤匯出，並自動在 SDK 與 CLI 之間傳播 [W3C Trace Context](https://www.w3.org/TR/trace-context/)。
 
-### Enabling Telemetry
+### 啟用遙測
 
-Pass a `telemetry` (or `Telemetry`) config when creating the client. This is the opt-in — no separate "enabled" flag is needed.
+建立用戶端時傳入 `telemetry`（或 `Telemetry`）設定即可。這是 opt-in—不需要額外的 "enabled" 旗標。
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -1423,7 +1423,7 @@ const client = new CopilotClient({
 });
 ```
 
-Optional peer dependency: `@opentelemetry/api`
+選用的同儕相依：`@opentelemetry/api`
 
 </details>
 
@@ -1441,7 +1441,7 @@ client = CopilotClient(SubprocessConfig(
 ))
 ```
 
-Install with telemetry extras: `pip install copilot-sdk[telemetry]` (provides `opentelemetry-api`)
+以遙測擴充安裝：`pip install copilot-sdk[telemetry]`（提供 `opentelemetry-api`）
 
 </details>
 
@@ -1457,7 +1457,7 @@ client, err := copilot.NewClient(copilot.ClientOptions{
 })
 ```
 
-Dependency: `go.opentelemetry.io/otel`
+相依：`go.opentelemetry.io/otel`
 
 </details>
 
@@ -1475,23 +1475,23 @@ var client = new CopilotClient(new CopilotClientOptions
 });
 ```
 
-No extra dependencies — uses built-in `System.Diagnostics.Activity`.
+無需額外相依 — 使用內建 `System.Diagnostics.Activity`。
 
 </details>
 
-### TelemetryConfig Options
+### TelemetryConfig 選項
 
-| Option | Node.js | Python | Go | .NET | Description |
+| 選項 | Node.js | Python | Go | .NET | 說明 |
 |---|---|---|---|---|---|
 | OTLP endpoint | `otlpEndpoint` | `otlp_endpoint` | `OTLPEndpoint` | `OtlpEndpoint` | OTLP HTTP endpoint URL |
-| File path | `filePath` | `file_path` | `FilePath` | `FilePath` | File path for JSON-lines trace output |
-| Exporter type | `exporterType` | `exporter_type` | `ExporterType` | `ExporterType` | `"otlp-http"` or `"file"` |
-| Source name | `sourceName` | `source_name` | `SourceName` | `SourceName` | Instrumentation scope name |
-| Capture content | `captureContent` | `capture_content` | `CaptureContent` | `CaptureContent` | Whether to capture message content |
+| File path | `filePath` | `file_path` | `FilePath` | `FilePath` | JSON-lines 追蹤輸出檔案路徑 |
+| Exporter type | `exporterType` | `exporter_type` | `ExporterType` | `ExporterType` | `"otlp-http"` 或 `"file"` |
+| Source name | `sourceName` | `source_name` | `SourceName` | `SourceName` | 儀表化範圍名稱 |
+| Capture content | `captureContent` | `capture_content` | `CaptureContent` | `CaptureContent` | 是否擷取訊息內容 |
 
-### File Export
+### 檔案匯出
 
-To write traces to a local file instead of an OTLP endpoint:
+若要將追蹤寫入本機檔案而非 OTLP endpoint：
 
 <!-- docs-validate: skip -->
 ```typescript
@@ -1503,36 +1503,36 @@ const client = new CopilotClient({
 });
 ```
 
-### Trace Context Propagation
+### 追蹤脈絡傳播
 
-Trace context is propagated automatically — no manual instrumentation is needed:
+追蹤脈絡會自動傳播—不需要手動儀表化：
 
-- **SDK → CLI**: `traceparent` and `tracestate` headers from the current span/activity are included in `session.create`, `session.resume`, and `session.send` RPC calls.
-- **CLI → SDK**: When the CLI invokes tool handlers, the trace context from the CLI's span is propagated so your tool code runs under the correct parent span.
+- **SDK → CLI**：`traceparent` 與 `tracestate` 標頭會包含在 `session.create`、`session.resume` 與 `session.send` RPC 呼叫中。
+- **CLI → SDK**：當 CLI 呼叫工具處理器時，CLI span 的追蹤脈絡會傳遞，讓你的工具程式碼在正確的父 span 下執行。
 
-📖 **[OpenTelemetry Instrumentation Guide →](./observability/opentelemetry.md)** — detailed GenAI semantic conventions, event-to-attribute mapping, and complete examples.
-
----
-
-## Learn More
-
-- [Authentication Guide](./auth/index.md) - GitHub OAuth, environment variables, and BYOK
-- [BYOK (Bring Your Own Key)](./auth/byok.md) - Use your own API keys from Azure AI Foundry, OpenAI, etc.
-- [Node.js SDK Reference](../nodejs/README.md)
-- [Python SDK Reference](../python/README.md)
-- [Go SDK Reference](../go/README.md)
-- [.NET SDK Reference](../dotnet/README.md)
-- [Using MCP Servers](./features/mcp.md) - Integrate external tools via Model Context Protocol
-- [GitHub MCP Server Documentation](https://github.com/github/github-mcp-server)
-- [MCP Servers Directory](https://github.com/modelcontextprotocol/servers) - Explore more MCP servers
-- [OpenTelemetry Instrumentation](./observability/opentelemetry.md) - Add tracing to your SDK usage
+📖 **[OpenTelemetry 儀表化指南 →](./observability/opentelemetry.md)** — 詳細 GenAI 語義慣例、事件對應屬性與完整範例。
 
 ---
 
-**You did it!** You've learned the core concepts of the GitHub Copilot SDK:
-- ✅ Creating a client and session
-- ✅ Sending messages and receiving responses
-- ✅ Streaming for real-time output
-- ✅ Defining custom tools that Copilot can call
+## 了解更多
 
-Now go build something amazing! 🚀
+- [驗證指南](./auth/index.md) - GitHub OAuth、環境變數與 BYOK
+- [BYOK (Bring Your Own Key)](./auth/byok.md) - 使用 Azure AI Foundry、OpenAI 等自己的 API 金鑰
+- [Node.js SDK 參考](../nodejs/README.md)
+- [Python SDK 參考](../python/README.md)
+- [Go SDK 參考](../go/README.md)
+- [.NET SDK 參考](../dotnet/README.md)
+- [使用 MCP 伺服器](./features/mcp.md) - 透過 Model Context Protocol 整合外部工具
+- [GitHub MCP 伺服器文件](https://github.com/github/github-mcp-server)
+- [MCP 伺服器目錄](https://github.com/modelcontextprotocol/servers) - 探索更多 MCP 伺服器
+- [OpenTelemetry 儀表化](./observability/opentelemetry.md) - 為你的 SDK 使用加入追蹤
+
+---
+
+**你做到了！** 你已學會 GitHub Copilot SDK 的核心概念：
+- ✅ 建立用戶端與工作階段
+- ✅ 傳送訊息並接收回應
+- ✅ 串流即時輸出
+- ✅ 定義 Copilot 可呼叫的自訂工具
+
+現在就去打造一些很棒的東西吧！🚀

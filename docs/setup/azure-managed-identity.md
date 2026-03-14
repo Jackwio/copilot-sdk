@@ -1,16 +1,16 @@
-# Azure Managed Identity with BYOK
+# 使用 BYOK 的 Azure 受控識別
 
-The Copilot SDK's [BYOK mode](../auth/byok.md) accepts static API keys, but Azure deployments often use **Managed Identity** (Entra ID) instead of long-lived keys. Since the SDK doesn't natively support Entra ID authentication, you can use a short-lived bearer token via the `bearer_token` provider config field.
+Copilot SDK 的 [BYOK 模式](../auth/byok.md) 接受靜態 API 金鑰，但 Azure 部署通常改用 **受控識別**（Entra ID）而非長期金鑰。由於 SDK 尚未原生支援 Entra ID 驗證，你可以透過 `bearer_token` 供應商設定欄位使用短期 bearer token。
 
-This guide shows how to use `DefaultAzureCredential` from the [Azure Identity](https://learn.microsoft.com/python/api/azure-identity/azure.identity.defaultazurecredential) library to authenticate with Azure AI Foundry models through the Copilot SDK.
+本指南示範如何使用 [Azure Identity](https://learn.microsoft.com/python/api/azure-identity/azure.identity.defaultazurecredential) 的 `DefaultAzureCredential`，透過 Copilot SDK 驗證並使用 Azure AI Foundry 模型。
 
-## How It Works
+## 運作方式
 
-Azure AI Foundry's OpenAI-compatible endpoint accepts bearer tokens from Entra ID in place of static API keys. The pattern is:
+Azure AI Foundry 的 OpenAI 相容 endpoint 可接受 Entra ID 的 bearer token 取代靜態 API 金鑰。流程如下：
 
-1. Use `DefaultAzureCredential` to obtain a token for the `https://cognitiveservices.azure.com/.default` scope
-2. Pass the token as the `bearer_token` in the BYOK provider config
-3. Refresh the token before it expires (tokens are typically valid for ~1 hour)
+1. 使用 `DefaultAzureCredential` 取得 `https://cognitiveservices.azure.com/.default` scope 的權杖
+2. 將權杖作為 BYOK 供應商設定中的 `bearer_token`
+3. 權杖到期前刷新（通常有效期約 1 小時）
 
 ```mermaid
 sequenceDiagram
@@ -27,15 +27,15 @@ sequenceDiagram
     SDK-->>App: Session events
 ```
 
-## Python Example
+## Python 範例
 
-### Prerequisites
+### 先決條件
 
 ```bash
 pip install github-copilot-sdk azure-identity
 ```
 
-### Basic Usage
+### 基本用法
 
 ```python
 import asyncio
@@ -78,9 +78,9 @@ async def main():
 asyncio.run(main())
 ```
 
-### Token Refresh for Long-Running Applications
+### 長時間執行應用的權杖刷新
 
-Bearer tokens expire (typically after ~1 hour). For servers or long-running agents, refresh the token before creating each session:
+Bearer token 會過期（通常約 1 小時）。對於伺服器或長時間執行的代理程式，請在建立每個工作階段前刷新權杖：
 
 ```python
 from azure.identity import DefaultAzureCredential
@@ -123,7 +123,7 @@ class ManagedIdentityCopilotAgent:
         return response.data.content if response else ""
 ```
 
-## Node.js / TypeScript Example
+## Node.js / TypeScript 範例
 
 <!-- docs-validate: skip -->
 ```typescript
@@ -153,7 +153,7 @@ console.log(response?.data.content);
 await client.stop();
 ```
 
-## .NET Example
+## .NET 範例
 
 <!-- docs-validate: skip -->
 ```csharp
@@ -185,33 +185,15 @@ var response = await session.SendAndWaitAsync(
 Console.WriteLine(response?.Data.Content);
 ```
 
-## Environment Configuration
+## 環境設定
 
-| Variable | Description | Example |
+| 變數 | 說明 | 範例 |
 |----------|-------------|---------|
-| `AZURE_AI_FOUNDRY_RESOURCE_URL` | Your Azure AI Foundry resource URL | `https://myresource.openai.azure.com` |
+| `AZURE_AI_FOUNDRY_RESOURCE_URL` | 你的 Azure AI Foundry 資源 URL | `https://myresource.openai.azure.com` |
 
-No API key environment variable is needed — authentication is handled by `DefaultAzureCredential`, which automatically supports:
+不需要 API 金鑰環境變數—驗證由 `DefaultAzureCredential` 處理，會自動支援：
 
-- **Managed Identity** (system-assigned or user-assigned) — for Azure-hosted apps
-- **Azure CLI** (`az login`) — for local development
-- **Environment variables** (`AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_CLIENT_SECRET`) — for service principals
-- **Workload Identity** — for Kubernetes
-
-See the [DefaultAzureCredential documentation](https://learn.microsoft.com/python/api/azure-identity/azure.identity.defaultazurecredential) for the full credential chain.
-
-## When to Use This Pattern
-
-| Scenario | Recommendation |
-|----------|----------------|
-| Azure-hosted app with Managed Identity | ✅ Use this pattern |
-| App with existing Azure AD service principal | ✅ Use this pattern |
-| Local development with `az login` | ✅ Use this pattern |
-| Non-Azure environment with static API key | Use [standard BYOK](../auth/byok.md) |
-| GitHub Copilot subscription available | Use [GitHub OAuth](./github-oauth.md) |
-
-## See Also
-
-- [BYOK Setup Guide](../auth/byok.md) — Static API key configuration
-- [Backend Services](./backend-services.md) — Server-side deployment
-- [Azure Identity documentation](https://learn.microsoft.com/python/api/overview/azure/identity-readme)
+- **受控識別**（系統指派或使用者指派）— 適用於 Azure 上的應用程式
+- **Azure CLI**（`az login`）— 適用於本機開發
+- **環境變數**（`AZURE_CLIENT_ID`、`AZURE_TENANT_ID`、`AZURE_CLIENT_SECRET`）— 適用於服務主體
+- **工作負載識別** — 適用於 Kubernetes

@@ -1,8 +1,8 @@
-# Image Input
+# 影像輸入
 
-Send images to Copilot sessions by attaching them as file attachments. The runtime reads the file from disk, converts it to base64 internally, and sends it to the LLM as an image content block — no manual encoding required.
+將影像作為檔案附件送入 Copilot 工作階段。執行環境會從磁碟讀取檔案、在內部轉成 base64，並以影像內容區塊送到 LLM—不需要手動編碼。
 
-## Overview
+## 概覽
 
 ```mermaid
 sequenceDiagram
@@ -22,16 +22,16 @@ sequenceDiagram
     SDK-->>App: event stream
 ```
 
-| Concept | Description |
+| 概念 | 說明 |
 |---------|-------------|
-| **File attachment** | An attachment with `type: "file"` and an absolute `path` to an image on disk |
-| **Automatic encoding** | The runtime reads the image, converts it to base64, and sends it as an `image_url` block |
-| **Auto-resize** | The runtime automatically resizes or quality-reduces images that exceed model-specific limits |
-| **Vision capability** | The model must have `capabilities.supports.vision = true` to process images |
+| **檔案附件** | `type: "file"` 且 `path` 為磁碟上影像的絕對路徑 |
+| **自動編碼** | 執行環境讀取影像、轉為 base64，並以 `image_url` 區塊送出 |
+| **自動縮放** | 超出模型限制時會自動縮放或降低品質 |
+| **視覺能力** | 模型需具備 `capabilities.supports.vision = true` 才能處理影像 |
 
-## Quick Start
+## 快速開始
 
-Attach an image file to any message using the file attachment type. The path must be an absolute path to an image on disk.
+使用檔案附件類型將影像附加到任意訊息。路徑必須是磁碟上的絕對路徑。
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -215,36 +215,36 @@ await session.SendAsync(new MessageOptions
 
 </details>
 
-## Supported Formats
+## 支援格式
 
-Supported image formats include JPG, PNG, GIF, and other common image types. The runtime reads the image from disk and converts it as needed before sending to the LLM. Use PNG or JPEG for best results, as these are the most widely supported formats.
+支援 JPG、PNG、GIF 等常見影像格式。執行環境會從磁碟讀取影像並視需要轉換，再送到 LLM。為取得最佳效果，建議使用 PNG 或 JPEG，這是最廣泛支援的格式。
 
-The model's `capabilities.limits.vision.supported_media_types` field lists the exact MIME types it accepts.
+模型的 `capabilities.limits.vision.supported_media_types` 欄位列出其接受的完整 MIME 類型。
 
-## Automatic Processing
+## 自動處理
 
-The runtime automatically processes images to fit within the model's constraints. No manual resizing is required.
+執行環境會自動處理影像以符合模型限制，不需手動縮放。
 
-- Images that exceed the model's dimension or size limits are automatically resized (preserving aspect ratio) or quality-reduced.
-- If an image cannot be brought within limits after processing, it is skipped and not sent to the LLM.
-- The model's `capabilities.limits.vision.max_prompt_image_size` field indicates the maximum image size in bytes.
+- 超出尺寸或大小限制的影像會自動縮放（保留長寬比）或降低品質。
+- 若處理後仍無法符合限制，影像會被略過，不會送至 LLM。
+- 模型的 `capabilities.limits.vision.max_prompt_image_size` 欄位表示最大影像大小（位元組）。
 
-You can check these limits at runtime via the model capabilities object. For the best experience, use reasonably-sized PNG or JPEG images.
+你可以在執行時透過模型能力物件檢查這些限制。為最佳體驗，請使用大小適中的 PNG 或 JPEG。
 
-## Vision Model Capabilities
+## 視覺模型能力
 
-Not all models support vision. Check the model's capabilities before sending images.
+並非所有模型都支援視覺。送出影像前請先檢查模型能力。
 
-### Capability fields
+### 能力欄位
 
-| Field | Type | Description |
+| 欄位 | 型別 | 說明 |
 |-------|------|-------------|
-| `capabilities.supports.vision` | `boolean` | Whether the model can process image inputs |
-| `capabilities.limits.vision.supported_media_types` | `string[]` | MIME types the model accepts (e.g., `["image/png", "image/jpeg"]`) |
-| `capabilities.limits.vision.max_prompt_images` | `number` | Maximum number of images per prompt |
-| `capabilities.limits.vision.max_prompt_image_size` | `number` | Maximum image size in bytes |
+| `capabilities.supports.vision` | `boolean` | 模型是否可處理影像輸入 |
+| `capabilities.limits.vision.supported_media_types` | `string[]` | 模型接受的 MIME 類型（例如 `{"image/png", "image/jpeg"}`） |
+| `capabilities.limits.vision.max_prompt_images` | `number` | 每個提示可包含的最大影像數 |
+| `capabilities.limits.vision.max_prompt_image_size` | `number` | 最大影像大小（位元組） |
 
-### Vision limits type
+### 視覺限制型別
 
 <!-- docs-validate: hidden -->
 ```typescript
@@ -265,31 +265,31 @@ vision?: {
 };
 ```
 
-## Receiving Image Results
+## 接收影像結果
 
-When tools return images (e.g., screenshots or generated charts), the result contains `"image"` content blocks with base64-encoded data.
+當工具回傳影像（例如截圖或產生的圖表）時，結果會包含 `"image"` 內容區塊，內含 base64 編碼資料。
 
-| Field | Type | Description |
+| 欄位 | 型別 | 說明 |
 |-------|------|-------------|
-| `type` | `"image"` | Content block type discriminator |
-| `data` | `string` | Base64-encoded image data |
-| `mimeType` | `string` | MIME type (e.g., `"image/png"`) |
+| `type` | `"image"` | 內容區塊類型識別子 |
+| `data` | `string` | Base64 編碼的影像資料 |
+| `mimeType` | `string` | MIME 類型（例如 `"image/png"`） |
 
-These image blocks appear in `tool.execution_complete` event results. See the [Streaming Events](./streaming-events.md) guide for the full event lifecycle.
+這些影像區塊會出現在 `tool.execution_complete` 事件結果中。完整事件生命週期請見 [串流事件](./streaming-events.md)。
 
-## Tips & Limitations
+## 小技巧與限制
 
-| Tip | Details |
+| 建議 | 說明 |
 |-----|---------|
-| **Use PNG or JPEG directly** | Avoids conversion overhead — these are sent to the LLM as-is |
-| **Keep images reasonably sized** | Large images may be quality-reduced, which can lose important details |
-| **Use absolute paths** | The runtime reads files from disk; relative paths may not resolve correctly |
-| **Check vision support first** | Sending images to a non-vision model wastes tokens on the file path without visual understanding |
-| **Multiple images are supported** | Attach several file attachments in one message, up to the model's `max_prompt_images` limit |
-| **Images are not base64 in your code** | You provide a file path — the runtime handles encoding, resizing, and format conversion |
-| **SVG is not supported** | SVG files are text-based and excluded from image processing |
+| **直接使用 PNG 或 JPEG** | 避免轉換開銷—這些格式會原樣送到 LLM |
+| **影像大小適中** | 太大可能會被降品質，造成重要細節流失 |
+| **使用絕對路徑** | 執行環境從磁碟讀取檔案；相對路徑可能無法正確解析 |
+| **先確認視覺支援** | 把影像送到不支援視覺的模型會浪費權杖在路徑上，卻無法理解影像 |
+| **支援多張影像** | 可在同一則訊息中附加多個檔案，數量上限為模型 `max_prompt_images` |
+| **程式碼內不需 base64** | 你只需提供檔案路徑—執行環境會處理編碼、縮放與格式轉換 |
+| **不支援 SVG** | SVG 為文字型格式，不會被納入影像處理 |
 
-## See Also
+## 另請參考
 
-- [Streaming Events](./streaming-events.md) — event lifecycle including tool result content blocks
-- [Steering & Queueing](./steering-and-queueing.md) — sending follow-up messages with attachments
+- [串流事件](./streaming-events.md) — 包含工具結果內容區塊的事件生命週期
+- [導向與佇列](./steering-and-queueing.md) — 傳送含附件的後續訊息

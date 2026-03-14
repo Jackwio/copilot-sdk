@@ -1,25 +1,25 @@
-# Copilot SDK
+# Copilot SDK（.NET 版）
 
-SDK for programmatic control of GitHub Copilot CLI.
+用於以程式方式控制 GitHub Copilot CLI 的 SDK。
 
-> **Note:** This SDK is in technical preview and may change in breaking ways.
+> **注意：** 此 SDK 為技術預覽，可能會有破壞性變更。
 
-## Installation
+## 安裝
 
 ```bash
 dotnet add package GitHub.Copilot.SDK
 ```
 
-## Run the Sample
+## 執行範例
 
-Try the interactive chat sample (from the repo root):
+試試互動式聊天範例（從 repo 根目錄執行）：
 
 ```bash
 cd dotnet/samples
 dotnet run
 ```
 
-## Quick Start
+## 快速開始
 
 ```csharp
 using GitHub.Copilot.SDK;
@@ -54,96 +54,96 @@ await session.SendAsync(new MessageOptions { Prompt = "What is 2+2?" });
 await done.Task;
 ```
 
-## API Reference
+## API 參考
 
 ### CopilotClient
 
-#### Constructor
+#### 建構子
 
 ```csharp
 new CopilotClient(CopilotClientOptions? options = null)
 ```
 
-**Options:**
+**選項：**
 
-- `CliPath` - Path to CLI executable (default: "copilot" from PATH)
-- `CliArgs` - Extra arguments prepended before SDK-managed flags
-- `CliUrl` - URL of existing CLI server to connect to (e.g., `"localhost:8080"`). When provided, the client will not spawn a CLI process.
-- `Port` - Server port (default: 0 for random)
-- `UseStdio` - Use stdio transport instead of TCP (default: true)
-- `LogLevel` - Log level (default: "info")
-- `AutoStart` - Auto-start server (default: true)
-- `Cwd` - Working directory for the CLI process
-- `Environment` - Environment variables to pass to the CLI process
-- `Logger` - `ILogger` instance for SDK logging
-- `GitHubToken` - GitHub token for authentication. When provided, takes priority over other auth methods.
-- `UseLoggedInUser` - Whether to use logged-in user for authentication (default: true, but false when `GitHubToken` is provided). Cannot be used with `CliUrl`.
-- `Telemetry` - OpenTelemetry configuration for the CLI process. Providing this enables telemetry — no separate flag needed. See [Telemetry](#telemetry) below.
+- `CliPath` - CLI 可執行檔路徑（預設：PATH 中的 "copilot"）
+- `CliArgs` - 在 SDK 管理的旗標之前追加的額外參數
+- `CliUrl` - 既有 CLI 伺服器的連線 URL（例如：`"localhost:8080"`）。提供後用戶端不會啟動 CLI 行程。
+- `Port` - 伺服器埠號（預設：0 表示隨機）
+- `UseStdio` - 使用 stdio 傳輸而非 TCP（預設：true）
+- `LogLevel` - 記錄層級（預設："info"）
+- `AutoStart` - 自動啟動伺服器（預設：true）
+- `Cwd` - CLI 行程的工作目錄
+- `Environment` - 傳給 CLI 行程的環境變數
+- `Logger` - SDK 記錄用的 `ILogger` 執行個體
+- `GitHubToken` - 驗證用 GitHub 權杖。提供時會優先於其他驗證方式。
+- `UseLoggedInUser` - 是否使用已登入使用者進行驗證（預設：true，但提供 `GitHubToken` 時為 false）。不可與 `CliUrl` 一起使用。
+- `Telemetry` - CLI 行程的 OpenTelemetry 設定。提供後會啟用遙測—不需要額外旗標。詳見下方 [遙測](#遙測)。
 
-#### Methods
+#### 方法
 
 ##### `StartAsync(): Task`
 
-Start the CLI server and establish connection.
+啟動 CLI 伺服器並建立連線。
 
 ##### `StopAsync(): Task`
 
-Stop the server and close all sessions. Throws if errors are encountered during cleanup.
+停止伺服器並關閉所有工作階段。若清理期間發生錯誤會拋出例外。
 
 ##### `ForceStopAsync(): Task`
 
-Force stop the CLI server without graceful cleanup. Use when `StopAsync()` takes too long.
+不做優雅清理，強制停止 CLI 伺服器。當 `StopAsync()` 花太久時使用。
 
 ##### `CreateSessionAsync(SessionConfig? config = null): Task<CopilotSession>`
 
-Create a new conversation session.
+建立新的對話工作階段。
 
-**Config:**
+**設定：**
 
-- `SessionId` - Custom session ID
-- `Model` - Model to use ("gpt-5", "claude-sonnet-4.5", etc.)
-- `ReasoningEffort` - Reasoning effort level for models that support it ("low", "medium", "high", "xhigh"). Use `ListModelsAsync()` to check which models support this option.
-- `Tools` - Custom tools exposed to the CLI
-- `SystemMessage` - System message customization
-- `AvailableTools` - List of tool names to allow
-- `ExcludedTools` - List of tool names to disable
-- `Provider` - Custom API provider configuration (BYOK)
-- `Streaming` - Enable streaming of response chunks (default: false)
-- `InfiniteSessions` - Configure automatic context compaction (see below)
-- `OnUserInputRequest` - Handler for user input requests from the agent (enables ask_user tool). See [User Input Requests](#user-input-requests) section.
-- `Hooks` - Hook handlers for session lifecycle events. See [Session Hooks](#session-hooks) section.
+- `SessionId` - 自訂工作階段 ID
+- `Model` - 使用的模型（"gpt-5"、"claude-sonnet-4.5" 等）
+- `ReasoningEffort` - 支援此選項的模型之推理強度（"low"、"medium"、"high"、"xhigh"）。可用 `ListModelsAsync()` 檢查支援情況。
+- `Tools` - 暴露給 CLI 的自訂工具
+- `SystemMessage` - 系統訊息自訂
+- `AvailableTools` - 允許使用的工具名稱清單
+- `ExcludedTools` - 停用的工具名稱清單
+- `Provider` - 自訂 API 供應商設定（BYOK）
+- `Streaming` - 啟用回應分段串流（預設：false）
+- `InfiniteSessions` - 設定自動脈絡壓縮（見下方）
+- `OnUserInputRequest` - 代理程式要求使用者輸入時的處理器（啟用 ask_user 工具）。見 [使用者輸入請求](#使用者輸入請求) 章節。
+- `Hooks` - 工作階段生命週期事件的鉤子處理器。見 [工作階段鉤子](#工作階段鉤子) 章節。
 
 ##### `ResumeSessionAsync(string sessionId, ResumeSessionConfig? config = null): Task<CopilotSession>`
 
-Resume an existing session. Returns the session with `WorkspacePath` populated if infinite sessions were enabled.
+恢復既有工作階段。若啟用無限工作階段，會回傳已填入 `WorkspacePath` 的工作階段。
 
 ##### `PingAsync(string? message = null): Task<PingResponse>`
 
-Ping the server to check connectivity.
+Ping 伺服器以檢查連線。
 
 ##### `State: ConnectionState`
 
-Get current connection state.
+取得目前連線狀態。
 
 ##### `ListSessionsAsync(): Task<List<SessionMetadata>>`
 
-List all available sessions.
+列出所有可用工作階段。
 
 ##### `DeleteSessionAsync(string sessionId): Task`
 
-Delete a session and its data from disk.
+刪除工作階段與其在磁碟上的資料。
 
 ##### `GetForegroundSessionIdAsync(): Task<string?>`
 
-Get the ID of the session currently displayed in the TUI. Only available when connecting to a server running in TUI+server mode (`--ui-server`).
+取得目前在 TUI 顯示的工作階段 ID。僅在連線至 TUI+server 模式（`--ui-server`）的伺服器時可用。
 
 ##### `SetForegroundSessionIdAsync(string sessionId): Task`
 
-Request the TUI to switch to displaying the specified session. Only available in TUI+server mode.
+請求 TUI 切換顯示指定工作階段。僅在 TUI+server 模式可用。
 
 ##### `On(Action<SessionLifecycleEvent> handler): IDisposable`
 
-Subscribe to all session lifecycle events. Returns an `IDisposable` that unsubscribes when disposed.
+訂閱所有工作階段生命週期事件。回傳的 `IDisposable` 在釋放時會取消訂閱。
 
 ```csharp
 using var subscription = client.On(evt =>
@@ -154,7 +154,7 @@ using var subscription = client.On(evt =>
 
 ##### `On(string eventType, Action<SessionLifecycleEvent> handler): IDisposable`
 
-Subscribe to a specific lifecycle event type. Use `SessionLifecycleEventTypes` constants.
+訂閱特定生命週期事件類型。使用 `SessionLifecycleEventTypes` 常數。
 
 ```csharp
 using var subscription = client.On(SessionLifecycleEventTypes.Foreground, evt =>
@@ -163,41 +163,41 @@ using var subscription = client.On(SessionLifecycleEventTypes.Foreground, evt =>
 });
 ```
 
-**Lifecycle Event Types:**
-- `SessionLifecycleEventTypes.Created` - A new session was created
-- `SessionLifecycleEventTypes.Deleted` - A session was deleted
-- `SessionLifecycleEventTypes.Updated` - A session was updated
-- `SessionLifecycleEventTypes.Foreground` - A session became the foreground session in TUI
-- `SessionLifecycleEventTypes.Background` - A session is no longer the foreground session
+**生命週期事件類型：**
+- `SessionLifecycleEventTypes.Created` - 建立了新的工作階段
+- `SessionLifecycleEventTypes.Deleted` - 工作階段已刪除
+- `SessionLifecycleEventTypes.Updated` - 工作階段已更新
+- `SessionLifecycleEventTypes.Foreground` - 工作階段成為 TUI 前景工作階段
+- `SessionLifecycleEventTypes.Background` - 工作階段不再是前景工作階段
 
 ---
 
 ### CopilotSession
 
-Represents a single conversation session.
+代表單一對話工作階段。
 
-#### Properties
+#### 屬性
 
-- `SessionId` - The unique identifier for this session
-- `WorkspacePath` - Path to the session workspace directory when infinite sessions are enabled. Contains `checkpoints/`, `plan.md`, and `files/` subdirectories. Null if infinite sessions are disabled.
+- `SessionId` - 此工作階段的唯一識別碼
+- `WorkspacePath` - 啟用無限工作階段時的工作階段工作區目錄路徑。包含 `checkpoints/`、`plan.md` 與 `files/` 子目錄。若停用無限工作階段則為 null。
 
-#### Methods
+#### 方法
 
 ##### `SendAsync(MessageOptions options): Task<string>`
 
-Send a message to the session.
+送出訊息至工作階段。
 
-**Options:**
+**選項：**
 
-- `Prompt` - The message/prompt to send
-- `Attachments` - File attachments
-- `Mode` - Delivery mode ("enqueue" or "immediate")
+- `Prompt` - 要送出的訊息/提示
+- `Attachments` - 檔案附件
+- `Mode` - 傳遞模式（"enqueue" 或 "immediate"）
 
-Returns the message ID.
+回傳訊息 ID。
 
 ##### `On(SessionEventHandler handler): IDisposable`
 
-Subscribe to session events. Returns a disposable to unsubscribe.
+訂閱工作階段事件。回傳可釋放的物件以取消訂閱。
 
 ```csharp
 var subscription = session.On(evt =>
@@ -211,15 +211,15 @@ subscription.Dispose();
 
 ##### `AbortAsync(): Task`
 
-Abort the currently processing message in this session.
+中止此工作階段目前正在處理的訊息。
 
 ##### `GetMessagesAsync(): Task<IReadOnlyList<SessionEvent>>`
 
-Get all events/messages from this session.
+取得此工作階段的所有事件/訊息。
 
 ##### `DisposeAsync(): ValueTask`
 
-Close the session and release in-memory resources. Session data on disk is preserved — the conversation can be resumed later via `ResumeSessionAsync()`. To permanently delete session data, use `client.DeleteSessionAsync()`.
+關閉工作階段並釋放記憶體資源。磁碟上的工作階段資料會保留—可之後用 `ResumeSessionAsync()` 恢復。若要永久刪除資料，請使用 `client.DeleteSessionAsync()`。
 
 ```csharp
 // Preferred: automatic cleanup via await using
@@ -233,20 +233,20 @@ await session2.DisposeAsync();
 
 ---
 
-## Event Types
+## 事件類型
 
-Sessions emit various events during processing. Each event type is a class that inherits from `SessionEvent`:
+工作階段在處理期間會發出多種事件。每種事件類型都是繼承自 `SessionEvent` 的類別：
 
-- `UserMessageEvent` - User message added
-- `AssistantMessageEvent` - Assistant response
-- `ToolExecutionStartEvent` - Tool execution started
-- `ToolExecutionCompleteEvent` - Tool execution completed
-- `SessionStartEvent` - Session started
-- `SessionIdleEvent` - Session is idle
-- `SessionErrorEvent` - Session error occurred
-- And more...
+- `UserMessageEvent` - 已新增使用者訊息
+- `AssistantMessageEvent` - 助手回應
+- `ToolExecutionStartEvent` - 工具開始執行
+- `ToolExecutionCompleteEvent` - 工具執行完成
+- `SessionStartEvent` - 工作階段開始
+- `SessionIdleEvent` - 工作階段閒置
+- `SessionErrorEvent` - 發生工作階段錯誤
+- 以及更多...
 
-Use pattern matching to handle specific event types:
+使用模式比對來處理特定事件類型：
 
 ```csharp
 session.On(evt =>
@@ -263,9 +263,9 @@ session.On(evt =>
 });
 ```
 
-## Image Support
+## 影像支援
 
-The SDK supports image attachments via the `Attachments` parameter. You can attach images by providing their file path:
+SDK 透過 `Attachments` 參數支援影像附件。你可以提供檔案路徑來附加影像：
 
 ```csharp
 await session.SendAsync(new MessageOptions
@@ -282,15 +282,15 @@ await session.SendAsync(new MessageOptions
 });
 ```
 
-Supported image formats include JPG, PNG, GIF, and other common image types. The agent's `view` tool can also read images directly from the filesystem, so you can also ask questions like:
+支援 JPG、PNG、GIF 等常見影像格式。代理程式的 `view` 工具也可以直接從檔案系統讀取影像，因此你也可以提問：
 
 ```csharp
 await session.SendAsync(new MessageOptions { Prompt = "What does the most recent jpg in this directory portray?" });
 ```
 
-## Streaming
+## 串流
 
-Enable streaming to receive assistant response chunks as they're generated:
+啟用串流可在產生回應時收到分段內容：
 
 ```csharp
 var session = await client.CreateSessionAsync(new SessionConfig
@@ -335,18 +335,18 @@ await session.SendAsync(new MessageOptions { Prompt = "Tell me a short story" })
 await done.Task; // Wait for streaming to complete
 ```
 
-When `Streaming = true`:
+當 `Streaming = true`：
 
-- `AssistantMessageDeltaEvent` events are sent with `DeltaContent` containing incremental text
-- `AssistantReasoningDeltaEvent` events are sent with `DeltaContent` for reasoning/chain-of-thought (model-dependent)
-- Accumulate `DeltaContent` values to build the full response progressively
-- The final `AssistantMessageEvent` and `AssistantReasoningEvent` events contain the complete content
+- `AssistantMessageDeltaEvent` 事件會包含逐步文字的 `DeltaContent`
+- `AssistantReasoningDeltaEvent` 事件會包含推理/思維鏈的 `DeltaContent`（視模型而定）
+- 逐步累積 `DeltaContent` 以建立完整回應
+- 最終的 `AssistantMessageEvent` 與 `AssistantReasoningEvent` 事件會包含完整內容
 
-Note: `AssistantMessageEvent` and `AssistantReasoningEvent` (final events) are always sent regardless of streaming setting.
+注意：`AssistantMessageEvent` 與 `AssistantReasoningEvent`（最終事件）會不論串流設定皆送出。
 
-## Infinite Sessions
+## 無限工作階段
 
-By default, sessions use **infinite sessions** which automatically manage context window limits through background compaction and persist state to a workspace directory.
+預設情況下，工作階段使用 **無限工作階段**，透過背景壓縮自動管理脈絡視窗限制，並將狀態持久化到工作區目錄。
 
 ```csharp
 // Default: infinite sessions enabled with default thresholds
@@ -379,14 +379,14 @@ var session = await client.CreateSessionAsync(new SessionConfig
 });
 ```
 
-When enabled, sessions emit compaction events:
+啟用後，工作階段會發出壓縮事件：
 
-- `SessionCompactionStartEvent` - Background compaction started
-- `SessionCompactionCompleteEvent` - Compaction finished (includes token counts)
+- `SessionCompactionStartEvent` - 開始背景壓縮
+- `SessionCompactionCompleteEvent` - 壓縮完成（包含權杖數）
 
-## Advanced Usage
+## 進階用法
 
-### Manual Server Control
+### 手動控制伺服器
 
 ```csharp
 var client = new CopilotClient(new CopilotClientOptions { AutoStart = false });
@@ -400,9 +400,9 @@ await client.StartAsync();
 await client.StopAsync();
 ```
 
-### Tools
+### 工具
 
-You can let the CLI call back into your process when the model needs capabilities you own. Use `AIFunctionFactory.Create` from Microsoft.Extensions.AI for type-safe tool definitions:
+當模型需要你擁有的能力時，可讓 CLI 回呼你的行程。使用 Microsoft.Extensions.AI 的 `AIFunctionFactory.Create` 進行型別安全的工具定義：
 
 ```csharp
 using Microsoft.Extensions.AI;
@@ -423,11 +423,11 @@ var session = await client.CreateSessionAsync(new SessionConfig
 });
 ```
 
-When Copilot invokes `lookup_issue`, the client automatically runs your handler and responds to the CLI. Handlers can return any JSON-serializable value (automatically wrapped), or a `ToolResultAIContent` wrapping a `ToolResultObject` for full control over result metadata.
+當 Copilot 呼叫 `lookup_issue` 時，用戶端會自動執行你的處理器並回應 CLI。處理器可回傳任何可 JSON 序列化的值（會自動包裝），或回傳包裝 `ToolResultObject` 的 `ToolResultAIContent` 以完整控制結果中繼資料。
 
-#### Overriding Built-in Tools
+#### 覆寫內建工具
 
-If you register a tool with the same name as a built-in CLI tool (e.g. `edit_file`, `read_file`), the runtime will return an error unless you explicitly opt in by setting `is_override` in the tool's `AdditionalProperties`. This flag signals that you intend to replace the built-in tool with your custom implementation.
+如果你註冊的工具與 CLI 內建工具同名（例如 `edit_file`、`read_file`），執行環境會回傳錯誤，除非你在工具的 `AdditionalProperties` 中明確設定 `is_override`。此旗標表示你要用自訂實作取代內建工具。
 
 ```csharp
 var editFile = AIFunctionFactory.Create(
@@ -449,9 +449,9 @@ var session = await client.CreateSessionAsync(new SessionConfig
 });
 ```
 
-#### Skipping Permission Prompts
+#### 跳過權限提示
 
-Set `skip_permission` in the tool's `AdditionalProperties` to allow it to execute without triggering a permission prompt:
+在工具的 `AdditionalProperties` 設定 `skip_permission`，可讓工具在不觸發權限提示的情況下執行：
 
 ```csharp
 var safeLookup = AIFunctionFactory.Create(
@@ -467,9 +467,9 @@ var safeLookup = AIFunctionFactory.Create(
     });
 ```
 
-### System Message Customization
+### 系統訊息自訂
 
-Control the system prompt using `SystemMessage` in session config:
+使用工作階段設定中的 `SystemMessage` 來控制系統提示：
 
 ```csharp
 var session = await client.CreateSessionAsync(new SessionConfig
@@ -488,7 +488,7 @@ var session = await client.CreateSessionAsync(new SessionConfig
 });
 ```
 
-For full control (removes all guardrails), use `Mode = SystemMessageMode.Replace`:
+若需完全控制（移除所有防護欄），請使用 `Mode = SystemMessageMode.Replace`：
 
 ```csharp
 var session = await client.CreateSessionAsync(new SessionConfig
@@ -502,7 +502,7 @@ var session = await client.CreateSessionAsync(new SessionConfig
 });
 ```
 
-### Multiple Sessions
+### 多個工作階段
 
 ```csharp
 var session1 = await client.CreateSessionAsync(new SessionConfig { Model = "gpt-5" });
@@ -513,7 +513,7 @@ await session1.SendAsync(new MessageOptions { Prompt = "Hello from session 1" })
 await session2.SendAsync(new MessageOptions { Prompt = "Hello from session 2" });
 ```
 
-### File Attachments
+### 檔案附件
 
 ```csharp
 await session.SendAsync(new MessageOptions
@@ -531,9 +531,9 @@ await session.SendAsync(new MessageOptions
 });
 ```
 
-### Bring Your Own Key (BYOK)
+### BYOK（Bring Your Own Key）
 
-Use a custom API provider:
+使用自訂 API 供應商：
 
 ```csharp
 var session = await client.CreateSessionAsync(new SessionConfig
@@ -547,9 +547,9 @@ var session = await client.CreateSessionAsync(new SessionConfig
 });
 ```
 
-## Telemetry
+## 遙測
 
-The SDK supports OpenTelemetry for distributed tracing. Provide a `Telemetry` config to enable trace export and automatic W3C Trace Context propagation.
+SDK 支援 OpenTelemetry 用於分散式追蹤。提供 `Telemetry` 設定即可啟用追蹤匯出與自動 W3C Trace Context 傳播。
 
 ```csharp
 var client = new CopilotClient(new CopilotClientOptions
@@ -561,21 +561,21 @@ var client = new CopilotClient(new CopilotClientOptions
 });
 ```
 
-**TelemetryConfig properties:**
+**TelemetryConfig 屬性：**
 
-- `OtlpEndpoint` - OTLP HTTP endpoint URL
-- `FilePath` - File path for JSON-lines trace output
-- `ExporterType` - `"otlp-http"` or `"file"`
-- `SourceName` - Instrumentation scope name
-- `CaptureContent` - Whether to capture message content
+- `OtlpEndpoint` - OTLP HTTP 端點 URL
+- `FilePath` - JSON-lines 追蹤輸出檔案路徑
+- `ExporterType` - `"otlp-http"` 或 `"file"`
+- `SourceName` - 儀表化範圍名稱
+- `CaptureContent` - 是否擷取訊息內容
 
-Trace context (`traceparent`/`tracestate`) is automatically propagated between the SDK and CLI on `CreateSessionAsync`, `ResumeSessionAsync`, and `SendAsync` calls, and inbound when the CLI invokes tool handlers.
+追蹤脈絡（`traceparent`/`tracestate`）會在 `CreateSessionAsync`、`ResumeSessionAsync` 與 `SendAsync` 呼叫時於 SDK 與 CLI 之間自動傳播，並在 CLI 呼叫工具處理器時向內傳遞。
 
-No extra dependencies — uses built-in `System.Diagnostics.Activity`.
+無需額外相依套件 — 使用內建 `System.Diagnostics.Activity`。
 
-## User Input Requests
+## 使用者輸入請求
 
-Enable the agent to ask questions to the user using the `ask_user` tool by providing an `OnUserInputRequest` handler:
+提供 `OnUserInputRequest` 處理器即可啟用 `ask_user` 工具，讓代理程式向使用者提問：
 
 ```csharp
 var session = await client.CreateSessionAsync(new SessionConfig
@@ -603,9 +603,9 @@ var session = await client.CreateSessionAsync(new SessionConfig
 });
 ```
 
-## Session Hooks
+## 工作階段鉤子
 
-Hook into session lifecycle events by providing handlers in the `Hooks` configuration:
+透過在 `Hooks` 設定提供處理器，掛接工作階段生命週期事件：
 
 ```csharp
 var session = await client.CreateSessionAsync(new SessionConfig
@@ -676,16 +676,16 @@ var session = await client.CreateSessionAsync(new SessionConfig
 });
 ```
 
-**Available hooks:**
+**可用鉤子：**
 
-- `OnPreToolUse` - Intercept tool calls before execution. Can allow/deny or modify arguments.
-- `OnPostToolUse` - Process tool results after execution. Can modify results or add context.
-- `OnUserPromptSubmitted` - Intercept user prompts. Can modify the prompt before processing.
-- `OnSessionStart` - Run logic when a session starts or resumes.
-- `OnSessionEnd` - Cleanup or logging when session ends.
-- `OnErrorOccurred` - Handle errors with retry/skip/abort strategies.
+- `OnPreToolUse` - 在執行前攔截工具呼叫。可允許/拒絕或修改參數。
+- `OnPostToolUse` - 在執行後處理工具結果。可修改結果或新增脈絡。
+- `OnUserPromptSubmitted` - 攔截使用者提示。在處理前可修改提示內容。
+- `OnSessionStart` - 工作階段開始或恢復時執行邏輯。
+- `OnSessionEnd` - 工作階段結束時清理或記錄。
+- `OnErrorOccurred` - 以重試/略過/中止策略處理錯誤。
 
-## Error Handling
+## 錯誤處理
 
 ```csharp
 try
@@ -703,11 +703,11 @@ catch (Exception ex)
 }
 ```
 
-## Requirements
+## 需求
 
-- .NET 8.0 or later
-- GitHub Copilot CLI installed and in PATH (or provide custom `CliPath`)
+- .NET 8.0 或更新版本
+- 已安裝 GitHub Copilot CLI 並在 PATH 中可用（或提供自訂 `CliPath`）
 
-## License
+## 授權
 
 MIT

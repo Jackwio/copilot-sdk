@@ -1,10 +1,10 @@
-# Custom Agents & Sub-Agent Orchestration
+# 自訂代理程式與子代理程式編排
 
-Define specialized agents with scoped tools and prompts, then let Copilot orchestrate them as sub-agents within a single session.
+定義具範圍限制工具與提示的專門代理程式，並讓 Copilot 在單一工作階段中將其編排為子代理程式。
 
-## Overview
+## 概覽
 
-Custom agents are lightweight agent definitions you attach to a session. Each agent has its own system prompt, tool restrictions, and optional MCP servers. When a user's request matches an agent's expertise, the Copilot runtime automatically delegates to that agent as a **sub-agent** — running it in an isolated context while streaming lifecycle events back to the parent session.
+自訂代理程式是附掛在工作階段上的輕量代理定義。每個代理程式都有自己的系統提示、工具限制，以及選用的 MCP 伺服器。當使用者的需求符合某代理程式的專長時，Copilot 執行環境會自動委派給該代理程式作為 **子代理程式** — 在隔離的脈絡中執行，並將生命週期事件串流回父工作階段。
 
 ```mermaid
 flowchart TD
@@ -16,16 +16,16 @@ flowchart TD
     P --> R[Final response]
 ```
 
-| Concept | Description |
+| 概念 | 說明 |
 |---------|-------------|
-| **Custom agent** | A named agent config with its own prompt and tool set |
-| **Sub-agent** | A custom agent invoked by the runtime to handle part of a task |
-| **Inference** | The runtime's ability to auto-select an agent based on the user's intent |
-| **Parent session** | The session that spawned the sub-agent; receives all lifecycle events |
+| **自訂代理程式** | 具有專屬提示與工具集的具名代理設定 |
+| **子代理程式** | 由執行環境呼叫、用來處理部分任務的自訂代理程式 |
+| **推斷** | 執行環境依使用者意圖自動選擇代理程式的能力 |
+| **父工作階段** | 產生子代理程式的工作階段；接收所有生命週期事件 |
 
-## Defining Custom Agents
+## 定義自訂代理程式
 
-Pass `customAgents` when creating a session. Each agent needs at minimum a `name` and `prompt`.
+建立工作階段時傳入 `customAgents`。每個代理程式至少需要 `name` 與 `prompt`。
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -205,31 +205,31 @@ await using var session = await client.CreateSessionAsync(new SessionConfig
 
 </details>
 
-## Configuration Reference
+## 設定參考
 
-| Property | Type | Required | Description |
+| 屬性 | 型別 | 必填 | 說明 |
 |----------|------|----------|-------------|
-| `name` | `string` | ✅ | Unique identifier for the agent |
-| `displayName` | `string` | | Human-readable name shown in events |
-| `description` | `string` | | What the agent does — helps the runtime select it |
-| `tools` | `string[]` or `null` | | Tool names the agent can use. `null` or omitted = all tools |
-| `prompt` | `string` | ✅ | System prompt for the agent |
-| `mcpServers` | `object` | | MCP server configurations specific to this agent |
-| `infer` | `boolean` | | Whether the runtime can auto-select this agent (default: `true`) |
+| `name` | `string` | ✅ | 代理程式唯一識別碼 |
+| `displayName` | `string` | | 事件中顯示的人類可讀名稱 |
+| `description` | `string` | | 代理程式用途—有助於執行環境選擇 |
+| `tools` | `string[]` 或 `null` | | 代理程式可用的工具名稱。`null` 或省略 = 全部工具 |
+| `prompt` | `string` | ✅ | 代理程式的系統提示 |
+| `mcpServers` | `object` | | 專屬於此代理程式的 MCP 伺服器設定 |
+| `infer` | `boolean` | | 是否允許執行環境自動選擇此代理程式（預設：`true`） |
 
-> **Tip:** A good `description` helps the runtime match user intent to the right agent. Be specific about the agent's expertise and capabilities.
+> **提示：** 良好的 `description` 有助於執行環境將使用者意圖匹配到正確代理程式。請明確描述代理程式的專長與能力。
 
-In addition to per-agent configuration above, you can set `agent` on the **session config** itself to pre-select which custom agent is active when the session starts. See [Selecting an Agent at Session Creation](#selecting-an-agent-at-session-creation) below.
+除了上述每個代理程式的設定外，你也可以在 **工作階段設定** 中指定 `agent`，以預選工作階段啟動時要啟用的自訂代理程式。請見下方 [建立工作階段時選擇代理程式](#建立工作階段時選擇代理程式)。
 
-| Session Config Property | Type | Description |
+| 工作階段設定屬性 | 型別 | 說明 |
 |-------------------------|------|-------------|
-| `agent` | `string` | Name of the custom agent to pre-select at session creation. Must match a `name` in `customAgents`. |
+| `agent` | `string` | 在建立工作階段時預選的自訂代理程式名稱，必須與 `customAgents` 中的 `name` 相符。 |
 
-## Selecting an Agent at Session Creation
+## 建立工作階段時選擇代理程式
 
-You can pass `agent` in the session config to pre-select which custom agent should be active when the session starts. The value must match the `name` of one of the agents defined in `customAgents`.
+你可以在工作階段設定中傳入 `agent` 以預選啟動時要啟用的自訂代理程式。此值必須對應 `customAgents` 中已定義代理程式的 `name`。
 
-This is equivalent to calling `session.rpc.agent.select()` after creation, but avoids the extra API call and ensures the agent is active from the very first prompt.
+這等同於建立後呼叫 `session.rpc.agent.select()`，但可避免額外 API 呼叫，並確保從第一個提示開始就啟用該代理程式。
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -315,19 +315,19 @@ var session = await client.CreateSessionAsync(new SessionConfig
 
 </details>
 
-## How Sub-Agent Delegation Works
+## 子代理程式委派如何運作
 
-When you send a prompt to a session with custom agents, the runtime evaluates whether to delegate to a sub-agent:
+當你對含自訂代理程式的工作階段送出提示時，執行環境會評估是否委派給子代理程式：
 
-1. **Intent matching** — The runtime analyzes the user's prompt against each agent's `name` and `description`
-2. **Agent selection** — If a match is found and `infer` is not `false`, the runtime selects the agent
-3. **Isolated execution** — The sub-agent runs with its own prompt and restricted tool set
-4. **Event streaming** — Lifecycle events (`subagent.started`, `subagent.completed`, etc.) stream back to the parent session
-5. **Result integration** — The sub-agent's output is incorporated into the parent agent's response
+1. **意圖匹配** — 執行環境分析使用者提示並與各代理程式的 `name` 與 `description` 比對
+2. **代理程式選擇** — 若匹配且 `infer` 不是 `false`，執行環境會選擇該代理程式
+3. **隔離執行** — 子代理程式以其專屬提示與限制工具集執行
+4. **事件串流** — 生命週期事件（`subagent.started`、`subagent.completed` 等）會串流回父工作階段
+5. **結果整合** — 子代理程式輸出會被納入父代理程式的回應
 
-### Controlling Inference
+### 控制推斷
 
-By default, all custom agents are available for automatic selection (`infer: true`). Set `infer: false` to prevent the runtime from auto-selecting an agent — useful for agents you only want invoked through explicit user requests:
+預設所有自訂代理程式都可自動選擇（`infer: true`）。若設為 `infer: false`，執行環境將不會自動選擇該代理程式—適合只希望在使用者明確要求時才呼叫的代理程式：
 
 ```typescript
 {
@@ -339,21 +339,21 @@ By default, all custom agents are available for automatic selection (`infer: tru
 }
 ```
 
-## Listening to Sub-Agent Events
+## 監聽子代理程式事件
 
-When a sub-agent runs, the parent session emits lifecycle events. Subscribe to these events to build UIs that visualize agent activity.
+當子代理程式執行時，父工作階段會發出生命週期事件。訂閱這些事件可建立可視化代理程式活動的 UI。
 
-### Event Types
+### 事件類型
 
-| Event | Emitted when | Data |
+| 事件 | 觸發時機 | 資料 |
 |-------|-------------|------|
-| `subagent.selected` | Runtime selects an agent for the task | `agentName`, `agentDisplayName`, `tools` |
-| `subagent.started` | Sub-agent begins execution | `toolCallId`, `agentName`, `agentDisplayName`, `agentDescription` |
-| `subagent.completed` | Sub-agent finishes successfully | `toolCallId`, `agentName`, `agentDisplayName` |
-| `subagent.failed` | Sub-agent encounters an error | `toolCallId`, `agentName`, `agentDisplayName`, `error` |
-| `subagent.deselected` | Runtime switches away from the sub-agent | — |
+| `subagent.selected` | 執行環境為任務選擇代理程式 | `agentName`、`agentDisplayName`、`tools` |
+| `subagent.started` | 子代理程式開始執行 | `toolCallId`、`agentName`、`agentDisplayName`、`agentDescription` |
+| `subagent.completed` | 子代理程式成功完成 | `toolCallId`、`agentName`、`agentDisplayName` |
+| `subagent.failed` | 子代理程式發生錯誤 | `toolCallId`、`agentName`、`agentDisplayName`、`error` |
+| `subagent.deselected` | 執行環境切換離開子代理程式 | — |
 
-### Subscribing to Events
+### 訂閱事件
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -562,9 +562,9 @@ await session.SendAndWaitAsync(new MessageOptions
 
 </details>
 
-## Building an Agent Tree UI
+## 建立代理程式樹狀 UI
 
-Sub-agent events include `toolCallId` fields that let you reconstruct the execution tree. Here's a pattern for tracking agent activity:
+子代理程式事件包含 `toolCallId` 欄位，可用來重建執行樹。以下是追蹤代理程式活動的模式：
 
 ```typescript
 interface AgentNode {
@@ -612,9 +612,9 @@ session.on((event) => {
 });
 ```
 
-## Scoping Tools per Agent
+## 為每個代理程式限制工具範圍
 
-Use the `tools` property to restrict which tools an agent can access. This is essential for security and for keeping agents focused:
+使用 `tools` 屬性限制代理程式可存取的工具。這對安全與保持代理程式專注很重要：
 
 ```typescript
 const session = await client.createSession({
@@ -641,11 +641,11 @@ const session = await client.createSession({
 });
 ```
 
-> **Note:** When `tools` is `null` or omitted, the agent inherits access to all tools configured on the session. Use explicit tool lists to enforce the principle of least privilege.
+> **注意：** 當 `tools` 為 `null` 或省略時，代理程式會繼承工作階段上設定的所有工具存取權限。請用明確的工具清單落實最小權限原則。
 
-## Attaching MCP Servers to Agents
+## 將 MCP 伺服器附加到代理程式
 
-Each custom agent can have its own MCP (Model Context Protocol) servers, giving it access to specialized data sources:
+每個自訂代理程式都可指定自己的 MCP（Model Context Protocol）伺服器，讓它能存取專門資料來源：
 
 ```typescript
 const session = await client.createSession({
@@ -665,11 +665,11 @@ const session = await client.createSession({
 });
 ```
 
-## Patterns & Best Practices
+## 模式與最佳實務
 
-### Pair a researcher with an editor
+### 搭配研究員與編輯
 
-A common pattern is to define a read-only researcher agent and a write-capable editor agent. The runtime delegates exploration tasks to the researcher and modification tasks to the editor:
+常見模式是定義一個唯讀研究員代理程式與一個可寫入的編輯代理程式。執行環境會將探索任務交給研究員、修改任務交給編輯：
 
 ```typescript
 customAgents: [
@@ -688,9 +688,9 @@ customAgents: [
 ]
 ```
 
-### Keep agent descriptions specific
+### 讓代理程式描述具體化
 
-The runtime uses the `description` to match user intent. Vague descriptions lead to poor delegation:
+執行環境使用 `description` 來匹配使用者意圖。描述過於籠統會導致委派品質下降：
 
 ```typescript
 // ❌ Too vague — runtime can't distinguish from other agents
@@ -700,9 +700,9 @@ The runtime uses the `description` to match user intent. Vague descriptions lead
 { description: "Analyzes Python test coverage and identifies untested code paths" }
 ```
 
-### Handle failures gracefully
+### 優雅處理失敗
 
-Sub-agents can fail. Always listen for `subagent.failed` events and handle them in your application:
+子代理程式可能失敗。務必監聽 `subagent.failed` 事件並在應用程式中處理：
 
 ```typescript
 session.on((event) => {

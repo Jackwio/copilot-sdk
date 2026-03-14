@@ -1,12 +1,12 @@
-# Bundled CLI Setup
+# 內嵌 CLI 設定
 
-Package the Copilot CLI alongside your application so users don't need to install or configure anything separately. Your app ships with everything it needs.
+將 Copilot CLI 與你的應用程式一起打包，使用者無需另外安裝或設定。你的應用程式會隨附所有必要內容。
 
-**Best for:** Desktop apps, standalone tools, Electron apps, distributable CLI utilities.
+**最適合：** 桌面應用程式、獨立工具、Electron 應用、可散佈的 CLI 工具。
 
-## How It Works
+## 運作方式
 
-Instead of relying on a globally installed CLI, you include the CLI binary in your application bundle. The SDK points to your bundled copy via the `cliPath` option.
+你不再依賴系統全域安裝的 CLI，而是將 CLI 二進位檔納入應用程式套件中。SDK 會透過 `cliPath` 指向你的內嵌版本。
 
 ```mermaid
 flowchart TB
@@ -23,13 +23,13 @@ flowchart TB
     style Bundle fill:#0d1117,stroke:#58a6ff,color:#c9d1d9
 ```
 
-**Key characteristics:**
-- CLI binary ships with your app — no separate install needed
-- You control the exact CLI version your app uses
-- Users authenticate through your app (or use env vars / BYOK)
-- Sessions are managed per-user on their machine
+**主要特性：**
+- CLI 二進位檔隨應用程式一起發布—不需額外安裝
+- 你可掌控應用程式使用的 CLI 版本
+- 使用者透過你的應用程式驗證（或使用環境變數 / BYOK）
+- 工作階段依使用者在其機器上管理
 
-## Architecture: Bundled vs. Installed
+## 架構：內嵌 vs. 已安裝
 
 ```mermaid
 flowchart LR
@@ -47,18 +47,18 @@ flowchart LR
     style Bundled fill:#0d1117,stroke:#3fb950,color:#c9d1d9
 ```
 
-## Setup
+## 設定
 
-### 1. Include the CLI in Your Project
+### 1. 將 CLI 加入你的專案
 
-The CLI is distributed as part of the `@github/copilot` npm package. You can also obtain platform-specific binaries for your distribution pipeline.
+CLI 會隨 `@github/copilot` npm 套件發佈。你也可取得針對不同平台的二進位檔，以供發佈流程使用。
 
 ```bash
 # The CLI is available from the @github/copilot package
 npm install @github/copilot
 ```
 
-### 2. Point the SDK to Your Bundled CLI
+### 2. 指向內嵌 CLI
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -169,9 +169,9 @@ Console.WriteLine(response?.Data.Content);
 
 </details>
 
-## Authentication Strategies
+## 驗證策略
 
-When bundling, you need to decide how your users will authenticate. Here are the common patterns:
+內嵌時，你需要決定使用者要如何驗證。以下是常見模式：
 
 ```mermaid
 flowchart TB
@@ -188,9 +188,9 @@ flowchart TB
     style App fill:#0d1117,stroke:#58a6ff,color:#c9d1d9
 ```
 
-### Option A: User's Signed-In Credentials (Simplest)
+### 選項 A：使用者已登入的憑證（最簡單）
 
-The user signs in to the CLI once, and your bundled app uses those credentials. No extra code needed — this is the default behavior.
+使用者只需登入 CLI 一次，你的內嵌應用程式就能使用該憑證。不需額外程式碼—這就是預設行為。
 
 ```typescript
 const client = new CopilotClient({
@@ -199,9 +199,9 @@ const client = new CopilotClient({
 });
 ```
 
-### Option B: Token via Environment Variable
+### 選項 B：透過環境變數提供權杖
 
-Ship your app with instructions to set a token, or set it programmatically:
+發布應用程式時提供設定權杖的說明，或由程式碼設定：
 
 ```typescript
 const client = new CopilotClient({
@@ -212,9 +212,9 @@ const client = new CopilotClient({
 });
 ```
 
-### Option C: BYOK (No GitHub Auth Needed)
+### 選項 C：BYOK（不需 GitHub 驗證）
 
-If you manage your own model provider keys, users don't need GitHub accounts at all:
+若你管理自己的模型供應商金鑰，使用者完全不需要 GitHub 帳號：
 
 ```typescript
 const client = new CopilotClient({
@@ -231,11 +231,11 @@ const session = await client.createSession({
 });
 ```
 
-See the **[BYOK guide](../auth/byok.md)** for full details.
+完整細節請見 **[BYOK 指南](../auth/byok.md)**。
 
-## Session Management
+## 工作階段管理
 
-Bundled apps typically want named sessions so users can resume conversations:
+內嵌應用通常會希望使用命名工作階段，讓使用者能恢復對話：
 
 ```typescript
 const client = new CopilotClient({
@@ -254,11 +254,11 @@ const session = await client.createSession({
 const resumed = await client.resumeSession(sessionId);
 ```
 
-Session state persists at `~/.copilot/session-state/{sessionId}/`.
+工作階段狀態會持久化於 `~/.copilot/session-state/{sessionId}/`。
 
-## Distribution Patterns
+## 發佈模式
 
-### Desktop App (Electron, Tauri)
+### 桌面應用程式（Electron、Tauri）
 
 ```mermaid
 flowchart TB
@@ -272,7 +272,7 @@ flowchart TB
     style Electron fill:#0d1117,stroke:#58a6ff,color:#c9d1d9
 ```
 
-Include the CLI binary in your app's resources directory:
+將 CLI 二進位檔放入應用程式資源目錄：
 
 ```typescript
 import { app } from "electron";
@@ -286,9 +286,9 @@ const cliPath = path.join(
 const client = new CopilotClient({ cliPath });
 ```
 
-### CLI Tool
+### CLI 工具
 
-For distributable CLI tools, resolve the path relative to your binary:
+針對可散佈的 CLI 工具，請相對於你的二進位檔解析路徑：
 
 ```typescript
 import { fileURLToPath } from "url";
@@ -300,9 +300,9 @@ const cliPath = path.join(__dirname, "..", "vendor", "copilot");
 const client = new CopilotClient({ cliPath });
 ```
 
-## Platform-Specific Binaries
+## 平台專用二進位檔
 
-When distributing for multiple platforms, include the correct binary for each:
+若需支援多平台發佈，請為每個平台提供對應二進位檔：
 
 ```
 my-app/
@@ -331,25 +331,25 @@ const client = new CopilotClient({
 });
 ```
 
-## Limitations
+## 限制
 
-| Limitation | Details |
+| 限制 | 說明 |
 |------------|---------|
-| **Bundle size** | CLI binary adds to your app's distribution size |
-| **Updates** | You manage CLI version updates in your release cycle |
-| **Platform builds** | Need separate binaries for each OS/architecture |
-| **Single user** | Each bundled CLI instance serves one user |
+| **套件大小** | CLI 二進位檔會增加發佈大小 |
+| **更新** | 你需在發佈週期中自行管理 CLI 版本更新 |
+| **平台建置** | 每個作業系統/架構都需要對應二進位檔 |
+| **單一使用者** | 每個內嵌 CLI 實例僅服務單一使用者 |
 
-## When to Move On
+## 何時該升級配置
 
-| Need | Next Guide |
+| 需求 | 下一個指南 |
 |------|-----------|
-| Users signing in with GitHub accounts | [GitHub OAuth](./github-oauth.md) |
-| Run on a server instead of user machines | [Backend Services](./backend-services.md) |
-| Use your own model keys | [BYOK](../auth/byok.md) |
+| 使用者以 GitHub 帳號登入 | [GitHub OAuth](./github-oauth.md) |
+| 在伺服器上執行而非使用者機器 | [後端服務](./backend-services.md) |
+| 使用自己的模型金鑰 | [BYOK](../auth/byok.md) |
 
-## Next Steps
+## 下一步
 
-- **[BYOK guide](../auth/byok.md)** — Use your own model provider keys
-- **[Session Persistence](../features/session-persistence.md)** — Advanced session management
-- **[Getting Started tutorial](../getting-started.md)** — Build a complete app
+- **[BYOK 指南](../auth/byok.md)** — 使用自己的模型供應商金鑰
+- **[工作階段持久化](../features/session-persistence.md)** — 進階工作階段管理
+- **[入門教學](../getting-started.md)** — 建立完整應用程式

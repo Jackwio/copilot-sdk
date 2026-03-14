@@ -1,10 +1,10 @@
-# OpenTelemetry Instrumentation for Copilot SDK
+# Copilot SDK 的 OpenTelemetry 儀表化
 
-This guide shows how to add OpenTelemetry tracing to your Copilot SDK applications.
+本指南說明如何在你的 Copilot SDK 應用程式加入 OpenTelemetry 追蹤。
 
-## Built-in Telemetry Support
+## 內建遙測支援
 
-The SDK has built-in support for configuring OpenTelemetry on the CLI process and propagating W3C Trace Context between the SDK and CLI. Provide a `TelemetryConfig` when creating the client to opt in:
+SDK 內建支援在 CLI 行程上設定 OpenTelemetry，並在 SDK 與 CLI 之間傳播 W3C Trace Context。建立用戶端時提供 `TelemetryConfig` 以啟用：
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -68,25 +68,25 @@ var client = new CopilotClient(new CopilotClientOptions
 
 </details>
 
-### TelemetryConfig Options
+### TelemetryConfig 選項
 
-| Option | Node.js | Python | Go | .NET | Description |
+| 選項 | Node.js | Python | Go | .NET | 說明 |
 |---|---|---|---|---|---|
-| OTLP endpoint | `otlpEndpoint` | `otlp_endpoint` | `OTLPEndpoint` | `OtlpEndpoint` | OTLP HTTP endpoint URL |
-| File path | `filePath` | `file_path` | `FilePath` | `FilePath` | File path for JSON-lines trace output |
-| Exporter type | `exporterType` | `exporter_type` | `ExporterType` | `ExporterType` | `"otlp-http"` or `"file"` |
-| Source name | `sourceName` | `source_name` | `SourceName` | `SourceName` | Instrumentation scope name |
-| Capture content | `captureContent` | `capture_content` | `CaptureContent` | `CaptureContent` | Whether to capture message content |
+| OTLP 端點 | `otlpEndpoint` | `otlp_endpoint` | `OTLPEndpoint` | `OtlpEndpoint` | OTLP HTTP 端點 URL |
+| 檔案路徑 | `filePath` | `file_path` | `FilePath` | `FilePath` | JSON Lines 追蹤輸出的檔案路徑 |
+| 匯出器類型 | `exporterType` | `exporter_type` | `ExporterType` | `ExporterType` | `"otlp-http"` 或 `"file"` |
+| 來源名稱 | `sourceName` | `source_name` | `SourceName` | `SourceName` | 儀表化範圍名稱 |
+| 擷取內容 | `captureContent` | `capture_content` | `CaptureContent` | `CaptureContent` | 是否擷取訊息內容 |
 
-### Trace Context Propagation
+### 追蹤脈絡傳播
 
-> **Most users don't need this.** The `TelemetryConfig` above is all you need to collect traces from the CLI. The trace context propagation described in this section is an **advanced feature** for applications that create their own OpenTelemetry spans and want them to appear in the **same distributed trace** as the CLI's spans.
+> **多數使用者不需要這段。** 上方的 `TelemetryConfig` 足以收集 CLI 的追蹤資訊。本節的追蹤脈絡傳播屬於 **進階功能**，適用於自行建立 OpenTelemetry span，並希望與 CLI 的 span 出現在 **同一條分散式追蹤** 的應用程式。
 
-The SDK can propagate W3C Trace Context (`traceparent`/`tracestate`) on JSON-RPC payloads so that your application's spans and the CLI's spans are linked in one distributed trace. This is useful when, for example, you want to see a "handle tool call" span in your app nested inside the CLI's "execute tool" span, or show the SDK call as a child of your request-handling span.
+SDK 可在 JSON-RPC 負載上傳播 W3C Trace Context（`traceparent`/`tracestate`），讓你的應用程式 span 與 CLI 的 span 串在同一條分散式追蹤中。這在你想看到「處理工具呼叫」的 span 嵌在 CLI 的「執行工具」span 之下，或讓 SDK 呼叫成為你的請求處理 span 子節點時很有用。
 
-#### SDK → CLI (outbound)
+#### SDK → CLI（出站）
 
-For **Node.js**, provide an `onGetTraceContext` callback on the client options. This is only needed if your application already uses `@opentelemetry/api` and you want to link your spans with the CLI's spans. The SDK calls this callback before `session.create`, `session.resume`, and `session.send` RPCs:
+對於 **Node.js**，請在用戶端選項提供 `onGetTraceContext` 回呼。這只在你的應用程式已使用 `@opentelemetry/api` 且你想把 span 與 CLI 的 span 連結時才需要。SDK 會在 `session.create`、`session.resume`、`session.send` RPC 前呼叫此回呼：
 
 <!-- docs-validate: skip -->
 ```typescript
@@ -103,16 +103,16 @@ const client = new CopilotClient({
 });
 ```
 
-For **Python**, **Go**, and **.NET**, trace context injection is automatic when the respective OpenTelemetry/Activity API is configured — no callback is needed.
+對於 **Python**、**Go** 與 **.NET**，當各自的 OpenTelemetry/Activity API 設定完成後，追蹤脈絡會自動注入，不需額外回呼。
 
-#### CLI → SDK (inbound)
+#### CLI → SDK（入站）
 
-When the CLI invokes a tool handler, the `traceparent` and `tracestate` from the CLI's span are available in all languages:
+當 CLI 呼叫工具處理器時，CLI span 的 `traceparent` 與 `tracestate` 會在所有語言中提供：
 
-- **Go**: The `ToolInvocation.TraceContext` field is a `context.Context` with the trace already restored — use it directly as the parent for your spans.
-- **Python**: Trace context is automatically restored around the handler via `trace_context()` — child spans are parented to the CLI's span automatically.
-- **.NET**: Trace context is automatically restored via `RestoreTraceContext()` — child `Activity` instances are parented to the CLI's span automatically.
-- **Node.js**: Since the SDK has no OpenTelemetry dependency, `traceparent` and `tracestate` are passed as raw strings on the `ToolInvocation` object. Restore the context manually if needed:
+- **Go**：`ToolInvocation.TraceContext` 欄位是已還原追蹤的 `context.Context`，可直接作為 span 的 parent。
+- **Python**：透過 `trace_context()` 在處理器周圍自動還原脈絡，子 span 會自動成為 CLI span 的子節點。
+- **.NET**：透過 `RestoreTraceContext()` 自動還原脈絡，子 `Activity` 會自動成為 CLI span 的子節點。
+- **Node.js**：SDK 沒有 OpenTelemetry 相依套件，`traceparent` 與 `tracestate` 會以原始字串形式放在 `ToolInvocation` 物件上；需要時請手動還原脈絡：
 
 <!-- docs-validate: skip -->
 ```typescript
@@ -141,30 +141,30 @@ session.registerTool(myTool, async (args, invocation) => {
 });
 ```
 
-### Per-Language Dependencies
+### 各語言相依套件
 
-| Language | Dependency | Notes |
+| 語言 | 相依套件 | 備註 |
 |---|---|---|
-| Node.js | — | No dependency; provide `onGetTraceContext` callback for outbound propagation |
-| Python | `opentelemetry-api` | Install with `pip install copilot-sdk[telemetry]` |
-| Go | `go.opentelemetry.io/otel` | Required dependency |
-| .NET | — | Uses built-in `System.Diagnostics.Activity` |
+| Node.js | — | 無相依套件；出站傳播請提供 `onGetTraceContext` 回呼 |
+| Python | `opentelemetry-api` | 以 `pip install copilot-sdk[telemetry]` 安裝 |
+| Go | `go.opentelemetry.io/otel` | 必要相依套件 |
+| .NET | — | 使用內建 `System.Diagnostics.Activity` |
 
-## Application-Level Instrumentation
+## 應用程式層級儀表化
 
-The rest of this guide shows how to add your own OpenTelemetry spans around SDK operations using GenAI semantic conventions. This is complementary to the built-in `TelemetryConfig` above — you can use both together.
+本指南剩餘部分示範如何依 GenAI 語意慣例，在 SDK 操作周圍加入你自己的 OpenTelemetry span。這與上方的 `TelemetryConfig` 互補 — 你可以同時使用。
 
-## Overview
+## 概覽
 
-The Copilot SDK emits session events as your agent processes requests. You can instrument your application to convert these events into OpenTelemetry spans and attributes following the [OpenTelemetry GenAI Semantic Conventions v1.34.0](https://opentelemetry.io/docs/specs/semconv/gen-ai/).
+Copilot SDK 會在代理處理請求期間送出工作階段事件。你可以把這些事件轉成 OpenTelemetry span 與屬性，遵循 [OpenTelemetry GenAI Semantic Conventions v1.34.0](https://opentelemetry.io/docs/specs/semconv/gen-ai/) 的語意慣例。
 
-## Installation
+## 安裝
 
 ```bash
 pip install opentelemetry-sdk opentelemetry-api
 ```
 
-For exporting to observability backends:
+若要輸出到觀測後端：
 
 ```bash
 # Console output
@@ -177,9 +177,9 @@ pip install azure-monitor-opentelemetry
 pip install opentelemetry-exporter-otlp
 ```
 
-## Basic Setup
+## 基本設定
 
-### 1. Initialize OpenTelemetry
+### 1. 初始化 OpenTelemetry
 
 ```python
 from opentelemetry import trace
@@ -198,7 +198,7 @@ tracer_provider.add_span_processor(SimpleSpanProcessor(span_exporter))
 tracer = trace.get_tracer(__name__)
 ```
 
-### 2. Create Spans Around Agent Operations
+### 2. 在代理作業周圍建立 Span
 
 ```python
 from copilot import CopilotClient, PermissionHandler
@@ -253,51 +253,51 @@ finally:
     await client.stop()
 ```
 
-## Copilot SDK Event to GenAI Attribute Mapping
+## Copilot SDK 事件到 GenAI 屬性對照
 
-The Copilot SDK emits `SessionEventType` events during agent execution. Subscribe to these events using `session.on(handler)`, which returns an unsubscribe function. Here's how to map these events to GenAI semantic convention attributes:
+Copilot SDK 會在代理執行期間送出 `SessionEventType` 事件。使用 `session.on(handler)` 訂閱事件，該方法會回傳取消訂閱的函式。以下示範如何把事件對應到 GenAI 語意慣例屬性：
 
-### Core Session Events
+### 核心工作階段事件
 
-| SessionEventType | GenAI Attributes | Description |
+| SessionEventType | GenAI 屬性 | 說明 |
 |------------------|------------------|-------------|
-| `SESSION_START` | - | Session initialization (mark span start) |
-| `SESSION_IDLE` | - | Session completed (mark span end) |
-| `SESSION_ERROR` | `error.type`, `error.message` | Error occurred |
+| `SESSION_START` | - | 工作階段初始化（標記 span 開始） |
+| `SESSION_IDLE` | - | 工作階段完成（標記 span 結束） |
+| `SESSION_ERROR` | `error.type`, `error.message` | 發生錯誤 |
 
-### Assistant Events
+### 助理事件
 
-| SessionEventType | GenAI Attributes | Description |
+| SessionEventType | GenAI 屬性 | 說明 |
 |------------------|------------------|-------------|
-| `ASSISTANT_TURN_START` | - | Assistant begins processing |
-| `ASSISTANT_TURN_END` | - | Assistant finished processing |
-| `ASSISTANT_MESSAGE` | `gen_ai.output.messages` (event) | Final assistant message with complete content |
-| `ASSISTANT_MESSAGE_DELTA` | - | Streaming message chunk (optional to trace) |
-| `ASSISTANT_USAGE` | `gen_ai.usage.input_tokens`<br>`gen_ai.usage.output_tokens`<br>`gen_ai.response.model` | Token usage and model information |
-| `ASSISTANT_REASONING` | - | Reasoning content (optional to trace) |
-| `ASSISTANT_INTENT` | - | Assistant's understood intent |
+| `ASSISTANT_TURN_START` | - | 助理開始處理 |
+| `ASSISTANT_TURN_END` | - | 助理完成處理 |
+| `ASSISTANT_MESSAGE` | `gen_ai.output.messages` (event) | 完整內容的最終助理訊息 |
+| `ASSISTANT_MESSAGE_DELTA` | - | 串流訊息片段（可選追蹤） |
+| `ASSISTANT_USAGE` | `gen_ai.usage.input_tokens`<br>`gen_ai.usage.output_tokens`<br>`gen_ai.response.model` | 權杖使用量與模型資訊 |
+| `ASSISTANT_REASONING` | - | 推理內容（可選追蹤） |
+| `ASSISTANT_INTENT` | - | 助理理解的意圖 |
 
-### Tool Execution Events
+### 工具執行事件
 
-| SessionEventType | GenAI Attributes / Span | Description |
+| SessionEventType | GenAI 屬性 / Span | 說明 |
 |------------------|-------------------------|-------------|
-| `TOOL_EXECUTION_START` | Create child span:<br>- `gen_ai.tool.name`<br>- `gen_ai.tool.call.id`<br>- `gen_ai.operation.name`: `execute_tool`<br>- `gen_ai.tool.call.arguments` (opt-in) | Tool execution begins |
-| `TOOL_EXECUTION_COMPLETE` | On child span:<br>- `gen_ai.tool.call.result` (opt-in)<br>- `error.type` (if failed)<br>End child span | Tool execution finished |
-| `TOOL_EXECUTION_PARTIAL_RESULT` | - | Streaming tool result |
+| `TOOL_EXECUTION_START` | 建立子 span：<br>- `gen_ai.tool.name`<br>- `gen_ai.tool.call.id`<br>- `gen_ai.operation.name`: `execute_tool`<br>- `gen_ai.tool.call.arguments`（需明確啟用） | 工具執行開始 |
+| `TOOL_EXECUTION_COMPLETE` | 在子 span 上：<br>- `gen_ai.tool.call.result`（需明確啟用）<br>- `error.type`（若失敗）<br>結束子 span | 工具執行完成 |
+| `TOOL_EXECUTION_PARTIAL_RESULT` | - | 串流工具結果 |
 
-### Model and Context Events
+### 模型與脈絡事件
 
-| SessionEventType | GenAI Attributes | Description |
+| SessionEventType | GenAI 屬性 | 說明 |
 |------------------|------------------|-------------|
-| `SESSION_MODEL_CHANGE` | `gen_ai.request.model` | Model changed during session |
-| `SESSION_CONTEXT_CHANGED` | - | Context window modified |
-| `SESSION_TRUNCATION` | - | Context truncated |
+| `SESSION_MODEL_CHANGE` | `gen_ai.request.model` | 工作階段中的模型變更 |
+| `SESSION_CONTEXT_CHANGED` | - | 脈絡視窗變更 |
+| `SESSION_TRUNCATION` | - | 脈絡被截斷 |
 
-## Detailed Event Mapping Examples
+## 詳細事件對照範例
 
-### ASSISTANT_USAGE Event
+### ASSISTANT_USAGE 事件
 
-When you receive an `ASSISTANT_USAGE` event, extract token usage:
+收到 `ASSISTANT_USAGE` 事件時，擷取權杖使用量：
 
 ```python
 from copilot.generated.session_events import SessionEventType
@@ -316,7 +316,7 @@ unsubscribe = session.on(handle_usage)
 await session.send({"prompt": "Hello"})
 ```
 
-**Event Data Structure:**
+**事件資料結構：**
 <!-- docs-validate: hidden -->
 ```python
 from dataclasses import dataclass
@@ -338,14 +338,14 @@ class Usage:
     cache_write_tokens: float
 ```
 
-**Maps to GenAI Attributes:**
+**對應到 GenAI 屬性：**
 - `input_tokens` → `gen_ai.usage.input_tokens`
 - `output_tokens` → `gen_ai.usage.output_tokens`
-- Response model → `gen_ai.response.model`
+- 回應模型 → `gen_ai.response.model`
 
-### TOOL_EXECUTION_START / COMPLETE Events
+### TOOL_EXECUTION_START / COMPLETE 事件
 
-Create child spans for each tool execution:
+為每次工具執行建立子 span：
 
 ```python
 from opentelemetry.trace import SpanKind
@@ -411,15 +411,15 @@ unsubscribe = session.on(handle_tool_events)
 await session.send({"prompt": "What's the weather?"})
 ```
 
-**Tool Event Data:**
+**工具事件資料：**
 - `tool_call_id` → `gen_ai.tool.call.id`
 - `tool_name` → `gen_ai.tool.name`
-- `arguments` → `gen_ai.tool.call.arguments` (opt-in)
-- `result` → `gen_ai.tool.call.result` (opt-in)
+- `arguments` → `gen_ai.tool.call.arguments`（需明確啟用）
+- `result` → `gen_ai.tool.call.result`（需明確啟用）
 
-### ASSISTANT_MESSAGE Event
+### ASSISTANT_MESSAGE 事件
 
-Capture the final message as a span event:
+把最終訊息記錄為 span event：
 
 ```python
 def handle_message(event):
@@ -440,7 +440,7 @@ unsubscribe = session.on(handle_message)
 await session.send({"prompt": "Tell me a joke"})
 ```
 
-## Complete Example
+## 完整範例
 
 ```python
 import asyncio
@@ -558,41 +558,41 @@ async def invoke_agent(prompt: str):
 asyncio.run(invoke_agent("What's 2+2?"))
 ```
 
-## Required Span Attributes
+## 必要的 Span 屬性
 
-According to OpenTelemetry GenAI semantic conventions, these attributes are **required** for agent invocation spans:
+依 OpenTelemetry GenAI 語意慣例規範，下列屬性 **必須** 出現在代理呼叫 span：
 
-| Attribute | Description | Example |
+| 屬性 | 說明 | 範例 |
 |-----------|-------------|---------|
-| `gen_ai.operation.name` | Operation type | `invoke_agent`, `chat`, `execute_tool` |
-| `gen_ai.provider.name` | Provider identifier | `github.copilot` |
-| `gen_ai.request.model` | Model used for request | `gpt-5`, `gpt-4.1` |
+| `gen_ai.operation.name` | 操作類型 | `invoke_agent`, `chat`, `execute_tool` |
+| `gen_ai.provider.name` | 供應者識別 | `github.copilot` |
+| `gen_ai.request.model` | 請求使用的模型 | `gpt-5`, `gpt-4.1` |
 
-## Recommended Span Attributes
+## 建議的 Span 屬性
 
-These attributes are **recommended** for better observability:
+為了更好的可觀測性，建議加入下列屬性：
 
-| Attribute | Description |
+| 屬性 | 說明 |
 |-----------|-------------|
-| `gen_ai.agent.id` | Unique agent identifier |
-| `gen_ai.agent.name` | Human-readable agent name |
-| `gen_ai.response.model` | Actual model used in response |
-| `gen_ai.usage.input_tokens` | Input tokens consumed |
-| `gen_ai.usage.output_tokens` | Output tokens generated |
-| `gen_ai.response.finish_reasons` | Completion reasons (e.g., `["stop"]`) |
+| `gen_ai.agent.id` | 代理唯一識別碼 |
+| `gen_ai.agent.name` | 人類可讀的代理名稱 |
+| `gen_ai.response.model` | 回應實際使用的模型 |
+| `gen_ai.usage.input_tokens` | 消耗的輸入權杖 |
+| `gen_ai.usage.output_tokens` | 產生的輸出權杖 |
+| `gen_ai.response.finish_reasons` | 完成原因（例如 `"stop"`） |
 
-## Content Recording
+## 內容記錄
 
-Recording message content and tool arguments/results is **optional** and should be opt-in since it may contain sensitive data.
+記錄訊息內容與工具引數/結果是 **可選** 的，且可能包含敏感資料，請採用明確啟用。
 
-### Environment Variable Control
+### 環境變數控制
 
 ```bash
 # Enable content recording
 export OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=true
 ```
 
-### Checking at Runtime
+### 執行階段檢查
 
 <!-- docs-validate: hidden -->
 ```python
@@ -620,9 +620,9 @@ if should_record_content() and event.data.content:
     span.add_event("gen_ai.output.messages", ...)
 ```
 
-## MCP (Model Context Protocol) Tool Conventions
+## MCP（Model Context Protocol）工具慣例
 
-For MCP-based tools, add these additional attributes following the [OpenTelemetry MCP semantic conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/mcp/):
+對於 MCP 工具，請依 [OpenTelemetry MCP 語意慣例](https://opentelemetry.io/docs/specs/semconv/gen-ai/mcp/) 補充下列屬性：
 
 <!-- docs-validate: hidden -->
 ```python
@@ -657,20 +657,20 @@ tool_attrs = {
 }
 ```
 
-## Span Naming Conventions
+## Span 命名慣例
 
-Follow these patterns for span names:
+請遵循以下 span 命名模式：
 
-| Operation | Span Name Pattern | Example |
+| 操作 | Span 命名模式 | 範例 |
 |-----------|-------------------|---------|
-| Agent invocation | `invoke_agent {agent_name}` | `invoke_agent weather-bot` |
-| Chat | `chat` | `chat` |
-| Tool execution | `execute_tool {tool_name}` | `execute_tool fetch_weather` |
-| MCP tool | `tools/call {tool_name}` | `tools/call read_file` |
+| 代理呼叫 | `invoke_agent {agent_name}` | `invoke_agent weather-bot` |
+| 對話 | `chat` | `chat` |
+| 工具執行 | `execute_tool {tool_name}` | `execute_tool fetch_weather` |
+| MCP 工具 | `tools/call {tool_name}` | `tools/call read_file` |
 
-## Metrics
+## 指標
 
-You can also export metrics for token usage and operation duration:
+你也可以輸出權杖使用量與操作耗時的指標：
 
 ```python
 from opentelemetry import metrics
@@ -708,9 +708,9 @@ token_usage.add(150, attributes={
 })
 ```
 
-## Azure Monitor Integration
+## Azure Monitor 整合
 
-For production observability with Azure Monitor:
+若要在正式環境使用 Azure Monitor 進行可觀測性：
 
 ```python
 from azure.monitor.opentelemetry import configure_azure_monitor
@@ -722,29 +722,29 @@ configure_azure_monitor(connection_string=connection_string)
 # Your instrumented code here
 ```
 
-View traces in the Azure Portal under your Application Insights resource → Tracing.
+在 Azure 入口網站的 Application Insights 資源中查看 Tracing。
 
-## Best Practices
+## 最佳實務
 
-1. **Always close spans**: Use try/finally blocks to ensure spans are ended even on errors
-2. **Set error attributes**: On exceptions, set `error.type` and optionally `error.message`
-3. **Use child spans for tools**: Create separate spans for each tool execution
-4. **Opt-in for content**: Only record message content and tool arguments when explicitly enabled
-5. **Truncate large values**: Limit tool results and arguments to reasonable sizes (e.g., 512 chars)
-6. **Set finish reasons**: Always set `gen_ai.response.finish_reasons` when the operation completes successfully
-7. **Include model info**: Capture both request and response model names
+1. **務必結束 span**：使用 try/finally 以確保即使出錯也會結束 span
+2. **設定錯誤屬性**：發生例外時，設定 `error.type`，必要時加上 `error.message`
+3. **工具使用子 span**：為每次工具執行建立獨立 span
+4. **內容需明確啟用**：只有在明確啟用時才記錄訊息內容與工具引數
+5. **截斷過大值**：將工具結果與引數限制在合理大小（例如 512 字元）
+6. **設定完成原因**：操作成功完成時，務必設定 `gen_ai.response.finish_reasons`
+7. **包含模型資訊**：同時記錄請求與回應模型名稱
 
-## Troubleshooting
+## 疑難排解
 
-### No spans appearing
+### 沒有出現 Span
 
-1. Verify tracer provider is set: `trace.set_tracer_provider(provider)`
-2. Add a span processor: `provider.add_span_processor(SimpleSpanProcessor(exporter))`
-3. Ensure spans are ended: Check for missing `span.end()` calls
+1. 確認已設定 tracer provider：`trace.set_tracer_provider(provider)`
+2. 加入 span processor：`provider.add_span_processor(SimpleSpanProcessor(exporter))`
+3. 確保 span 已結束：檢查是否漏掉 `span.end()`
 
-### Tool spans not showing as children
+### 工具 Span 沒有成為子節點
 
-Make sure to attach the tool span to the parent context:
+確認工具 span 有附掛到父脈絡：
 <!-- docs-validate: hidden -->
 ```python
 from opentelemetry import trace, context
@@ -759,14 +759,14 @@ tool_token = context.attach(trace.set_span_in_context(tool_span))
 tool_token = context.attach(trace.set_span_in_context(tool_span))
 ```
 
-### Context warnings in async code
+### 非同步程式碼中的脈絡警告
 
-You may see "Failed to detach context" warnings in async streaming code. These are expected and don't affect tracing correctness.
+你可能會在非同步串流程式碼中看到 "Failed to detach context" 警告。這是預期行為，不影響追蹤正確性。
 
-## References
+## 參考資料
 
-- [OpenTelemetry GenAI Semantic Conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/)
-- [OpenTelemetry MCP Semantic Conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/mcp/)
+- [OpenTelemetry GenAI 語意慣例](https://opentelemetry.io/docs/specs/semconv/gen-ai/)
+- [OpenTelemetry MCP 語意慣例](https://opentelemetry.io/docs/specs/semconv/gen-ai/mcp/)
 - [OpenTelemetry Python SDK](https://opentelemetry.io/docs/instrumentation/python/)
 - [GenAI Semantic Conventions v1.34.0](https://opentelemetry.io/schemas/1.34.0)
-- [Copilot SDK Documentation](https://github.com/github/copilot-sdk)
+- [Copilot SDK 文件](https://github.com/github/copilot-sdk)

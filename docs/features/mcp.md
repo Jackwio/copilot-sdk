@@ -1,29 +1,29 @@
-# Using MCP Servers with the GitHub Copilot SDK
+# 在 GitHub Copilot SDK 中使用 MCP 伺服器
 
-The Copilot SDK can integrate with **MCP servers** (Model Context Protocol) to extend the assistant's capabilities with external tools. MCP servers run as separate processes and expose tools (functions) that Copilot can invoke during conversations.
+Copilot SDK 可整合 **MCP 伺服器**（Model Context Protocol），以外部工具擴充助理能力。MCP 伺服器以獨立行程執行，對外提供 Copilot 可在對話中呼叫的工具（函式）。
 
-> **Note:** This is an evolving feature. See [issue #36](https://github.com/github/copilot-sdk/issues/36) for ongoing discussion.
+> **注意：** 這是持續演進的功能。最新討論請見 [issue #36](https://github.com/github/copilot-sdk/issues/36)。
 
-## What is MCP?
+## 什麼是 MCP？
 
-[Model Context Protocol (MCP)](https://modelcontextprotocol.io/) is an open standard for connecting AI assistants to external tools and data sources. MCP servers can:
+[Model Context Protocol（MCP）](https://modelcontextprotocol.io/) 是一個開放標準，用於讓 AI 助理連結外部工具與資料來源。MCP 伺服器可以：
 
-- Execute code or scripts
-- Query databases
-- Access file systems
-- Call external APIs
-- And much more
+- 執行程式碼或腳本
+- 查詢資料庫
+- 存取檔案系統
+- 呼叫外部 API
+- 以及更多
 
-## Server Types
+## 伺服器類型
 
-The SDK supports two types of MCP servers:
+SDK 支援兩種類型的 MCP 伺服器：
 
-| Type | Description | Use Case |
+| 類型 | 說明 | 使用情境 |
 |------|-------------|----------|
-| **Local/Stdio** | Runs as a subprocess, communicates via stdin/stdout | Local tools, file access, custom scripts |
-| **HTTP/SSE** | Remote server accessed via HTTP | Shared services, cloud-hosted tools |
+| **Local/Stdio** | 以子行程執行，透過 stdin/stdout 通訊 | 本地工具、檔案存取、自訂腳本 |
+| **HTTP/SSE** | 透過 HTTP 存取的遠端伺服器 | 共享服務、雲端託管工具 |
 
-## Configuration
+## 設定
 
 ### Node.js / TypeScript
 
@@ -160,9 +160,9 @@ await using var session = await client.CreateSessionAsync(new SessionConfig
 });
 ```
 
-## Quick Start: Filesystem MCP Server
+## 快速開始：檔案系統 MCP 伺服器
 
-Here's a complete working example using the official [`@modelcontextprotocol/server-filesystem`](https://www.npmjs.com/package/@modelcontextprotocol/server-filesystem) MCP server:
+以下是使用官方 [`@modelcontextprotocol/server-filesystem`](https://www.npmjs.com/package/@modelcontextprotocol/server-filesystem) MCP 伺服器的完整範例：
 
 ```typescript
 import { CopilotClient } from "@github/copilot-sdk";
@@ -198,7 +198,7 @@ async function main() {
 main();
 ```
 
-**Output:**
+**輸出：**
 ```
 Session created: 18b3482b-bcba-40ba-9f02-ad2ac949a59a
 Response: The allowed directory is `/tmp`, which contains various files
@@ -206,70 +206,70 @@ and subdirectories including temporary system files, log files, and
 directories for different applications.
 ```
 
-> **Tip:** You can use any MCP server from the [MCP Servers Directory](https://github.com/modelcontextprotocol/servers). Popular options include `@modelcontextprotocol/server-github`, `@modelcontextprotocol/server-sqlite`, and `@modelcontextprotocol/server-puppeteer`.
+> **提示：** 你可以使用 [MCP 伺服器目錄](https://github.com/modelcontextprotocol/servers) 中的任何 MCP 伺服器。常見選項包含 `@modelcontextprotocol/server-github`、`@modelcontextprotocol/server-sqlite`、`@modelcontextprotocol/server-puppeteer`。
 
-## Configuration Options
+## 設定選項
 
-### Local/Stdio Server
+### Local/Stdio 伺服器
 
-| Property | Type | Required | Description |
+| 屬性 | 型別 | 必填 | 說明 |
 |----------|------|----------|-------------|
-| `type` | `"local"` or `"stdio"` | No | Server type (defaults to local) |
-| `command` | `string` | Yes | Command to execute |
-| `args` | `string[]` | Yes | Command arguments |
-| `env` | `object` | No | Environment variables |
-| `cwd` | `string` | No | Working directory |
-| `tools` | `string[]` | No | Tools to enable (`["*"]` for all, `[]` for none) |
-| `timeout` | `number` | No | Timeout in milliseconds |
+| `type` | `"local"` 或 `"stdio"` | 否 | 伺服器類型（預設為 local） |
+| `command` | `string` | 是 | 執行指令 |
+| `args` | `string[]` | 是 | 指令參數 |
+| `env` | `object` | 否 | 環境變數 |
+| `cwd` | `string` | 否 | 工作目錄 |
+| `tools` | `string[]` | 否 | 要啟用的工具（`["*"]` 表示全部、`[]` 表示無） |
+| `timeout` | `number` | 否 | 逾時毫秒數 |
 
-### Remote Server (HTTP/SSE)
+### 遠端伺服器（HTTP/SSE）
 
-| Property | Type | Required | Description |
+| 屬性 | 型別 | 必填 | 說明 |
 |----------|------|----------|-------------|
-| `type` | `"http"` or `"sse"` | Yes | Server type |
-| `url` | `string` | Yes | Server URL |
-| `headers` | `object` | No | HTTP headers (e.g., for auth) |
-| `tools` | `string[]` | No | Tools to enable |
-| `timeout` | `number` | No | Timeout in milliseconds |
+| `type` | `"http"` 或 `"sse"` | 是 | 伺服器類型 |
+| `url` | `string` | 是 | 伺服器 URL |
+| `headers` | `object` | 否 | HTTP 標頭（例如驗證用） |
+| `tools` | `string[]` | 否 | 要啟用的工具 |
+| `timeout` | `number` | 否 | 逾時毫秒數 |
 
-## Troubleshooting
+## 疑難排解
 
-### Tools not showing up or not being invoked
+### 工具未出現或未被呼叫
 
-1. **Verify the MCP server starts correctly**
-   - Check that the command and args are correct
-   - Ensure the server process doesn't crash on startup
-   - Look for error output in stderr
+1. **確認 MCP 伺服器能正常啟動**
+   - 檢查指令與參數是否正確
+   - 確認伺服器行程沒有在啟動時崩潰
+   - 查看 stderr 是否有錯誤輸出
 
-2. **Check tool configuration**
-   - Make sure `tools` is set to `["*"]` or lists the specific tools you need
-   - An empty array `[]` means no tools are enabled
+2. **檢查工具設定**
+   - 確認 `tools` 設為 `"*"` 或包含你需要的工具
+   - 空陣列 `[]` 表示未啟用任何工具
 
-3. **Verify connectivity for remote servers**
-   - Ensure the URL is accessible
-   - Check that authentication headers are correct
+3. **確認遠端伺服器連線**
+   - 確保 URL 可存取
+   - 檢查驗證標頭是否正確
 
-### Common issues
+### 常見問題
 
-| Issue | Solution |
+| 問題 | 解法 |
 |-------|----------|
-| "MCP server not found" | Verify the command path is correct and executable |
-| "Connection refused" (HTTP) | Check the URL and ensure the server is running |
-| "Timeout" errors | Increase the `timeout` value or check server performance |
-| Tools work but aren't called | Ensure your prompt clearly requires the tool's functionality |
+| "MCP server not found" | 確認指令路徑正確且可執行 |
+| "Connection refused"（HTTP） | 檢查 URL 並確認伺服器正在執行 |
+| "Timeout" 錯誤 | 增加 `timeout` 或檢查伺服器效能 |
+| 工具可用但未被呼叫 | 確保提示明確需要該工具功能 |
 
-For detailed debugging guidance, see the **[MCP Debugging Guide](../troubleshooting/mcp-debugging.md)**.
+詳細除錯請參考 **[MCP 除錯指南](../troubleshooting/mcp-debugging.md)**。
 
-## Related Resources
+## 相關資源
 
-- [Model Context Protocol Specification](https://modelcontextprotocol.io/)
-- [MCP Servers Directory](https://github.com/modelcontextprotocol/servers) - Community MCP servers
-- [GitHub MCP Server](https://github.com/github/github-mcp-server) - Official GitHub MCP server
-- [Getting Started Guide](../getting-started.md) - SDK basics and custom tools
-- [General Debugging Guide](.../troubleshooting/mcp-debugging.md) - SDK-wide debugging
+- [Model Context Protocol 規格](https://modelcontextprotocol.io/)
+- [MCP 伺服器目錄](https://github.com/modelcontextprotocol/servers) - 社群 MCP 伺服器
+- [GitHub MCP 伺服器](https://github.com/github/github-mcp-server) - 官方 GitHub MCP 伺服器
+- [入門指南](../getting-started.md) - SDK 基礎與自訂工具
+- [General Debugging Guide](.../troubleshooting/mcp-debugging.md) - SDK 全域除錯
 
-## See Also
+## 另請參考
 
-- [MCP Debugging Guide](../troubleshooting/mcp-debugging.md) - Detailed MCP troubleshooting
-- [Issue #9](https://github.com/github/copilot-sdk/issues/9) - Original MCP tools usage question
-- [Issue #36](https://github.com/github/copilot-sdk/issues/36) - MCP documentation tracking issue
+- [MCP 除錯指南](../troubleshooting/mcp-debugging.md) - 詳細 MCP 除錯
+- [Issue #9](https://github.com/github/copilot-sdk/issues/9) - MCP 工具使用的原始問題
+- [Issue #36](https://github.com/github/copilot-sdk/issues/36) - MCP 文件追蹤議題

@@ -1,10 +1,10 @@
-# Setup Guides
+# 設定指南
 
-These guides walk you through configuring the Copilot SDK for your specific use case — from personal side projects to production platforms serving thousands of users.
+這些指南將帶你依你的使用情境設定 Copilot SDK——從個人 side project 到服務數千名使用者的生產平台。
 
-## Architecture at a Glance
+## 架構一覽
 
-Every Copilot SDK integration follows the same core pattern: your application talks to the SDK, which communicates with the Copilot CLI over JSON-RPC. What changes across setups is **where the CLI runs**, **how users authenticate**, and **how sessions are managed**.
+每個 Copilot SDK 整合都遵循相同的核心模式：你的應用程式與 SDK 溝通，SDK 透過 JSON-RPC 與 Copilot CLI 互動。不同設定之間的差異在於 **CLI 執行位置**、**使用者如何驗證** 以及 **如何管理工作階段**。
 
 ```mermaid
 flowchart TB
@@ -29,68 +29,68 @@ flowchart TB
     style CLI fill:#161b22,stroke:#3fb950,color:#c9d1d9
 ```
 
-The setup guides below help you configure each layer for your scenario.
+以下設定指南可協助你針對不同情境配置各層。
 
-## Who Are You?
+## 你是哪一種角色？
 
-### 🧑‍💻 Hobbyist
+### 🧑‍💻 興趣開發者
 
-You're building a personal assistant, side project, or experimental app. You want the simplest path to getting Copilot in your code.
+你正在打造個人助理、side project 或實驗性應用程式。你想用最簡單的方式讓 Copilot 進入你的程式碼。
 
-**Start with:**
-1. **[Local CLI](./local-cli.md)** — Use the CLI already signed in on your machine
-2. **[Bundled CLI](./bundled-cli.md)** — Package everything into a standalone app
+**從這裡開始：**
+1. **[本機 CLI](./local-cli.md)** — 使用你機器上已登入的 CLI
+2. **[內嵌 CLI](./bundled-cli.md)** — 將所有內容打包成獨立應用程式
 
-### 🏢 Internal App Developer
+### 🏢 內部應用程式開發者
 
-You're building tools for your team or company. Users are employees who need to authenticate with their enterprise GitHub accounts or org memberships.
+你在為團隊或公司打造工具。使用者是員工，需要使用企業 GitHub 帳號或組織成員資格進行驗證。
 
-**Start with:**
-1. **[GitHub OAuth](./github-oauth.md)** — Let employees sign in with their GitHub accounts
-2. **[Backend Services](./backend-services.md)** — Run the SDK in your internal services
+**從這裡開始：**
+1. **[GitHub OAuth](./github-oauth.md)** — 讓員工用 GitHub 帳號登入
+2. **[後端服務](./backend-services.md)** — 在你的內部服務中執行 SDK
 
-**If scaling beyond a single server:**
-3. **[Scaling & Multi-Tenancy](./scaling.md)** — Handle multiple users and services
+**若要擴充到單一伺服器以外：**
+3. **[擴充與多租戶](./scaling.md)** — 處理多使用者與多服務
 
-### 🚀 App Developer (ISV)
+### 🚀 應用程式開發者（ISV）
 
-You're building a product for customers. You need to handle authentication for your users — either through GitHub or by managing identity yourself.
+你在為客戶打造產品。你需要處理使用者驗證——可以透過 GitHub，或自行管理身分。
 
-**Start with:**
-1. **[GitHub OAuth](./github-oauth.md)** — Let customers sign in with GitHub
-2. **[BYOK](../auth/byok.md)** — Manage identity yourself with your own model keys
-3. **[Backend Services](./backend-services.md)** — Power your product from server-side code
+**從這裡開始：**
+1. **[GitHub OAuth](./github-oauth.md)** — 讓客戶用 GitHub 登入
+2. **[BYOK](../auth/byok.md)** — 使用你自己的模型金鑰管理身分
+3. **[後端服務](./backend-services.md)** — 以伺服器端程式碼驅動產品
 
-**For production:**
-4. **[Scaling & Multi-Tenancy](./scaling.md)** — Serve many customers reliably
+**進入生產環境時：**
+4. **[擴充與多租戶](./scaling.md)** — 可靠地服務大量客戶
 
-### 🏗️ Platform Developer
+### 🏗️ 平台開發者
 
-You're embedding Copilot into a platform — APIs, developer tools, or infrastructure that other developers build on. You need fine-grained control over sessions, scaling, and multi-tenancy.
+你在平台中內嵌 Copilot——API、開發者工具或其他開發者要基於其構建的基礎設施。你需要對工作階段、擴充與多租戶有細緻控制。
 
-**Start with:**
-1. **[Backend Services](./backend-services.md)** — Core server-side integration
-2. **[Scaling & Multi-Tenancy](./scaling.md)** — Session isolation, horizontal scaling, persistence
+**從這裡開始：**
+1. **[後端服務](./backend-services.md)** — 核心伺服器端整合
+2. **[擴充與多租戶](./scaling.md)** — 工作階段隔離、水平擴充、持久化
 
-**Depending on your auth model:**
-3. **[GitHub OAuth](./github-oauth.md)** — For GitHub-authenticated users
-4. **[BYOK](../auth/byok.md)** — For self-managed identity and model access
+**依你的驗證模式選擇：**
+3. **[GitHub OAuth](./github-oauth.md)** — 適用 GitHub 驗證使用者
+4. **[BYOK](../auth/byok.md)** — 適用自管身分與模型存取
 
-## Decision Matrix
+## 決策矩陣
 
-Use this table to find the right guides based on what you need to do:
+用下表依需求找到最合適的指南：
 
-| What you need | Guide |
+| 需求 | 指南 |
 |---------------|-------|
-| Simplest possible setup | [Local CLI](./local-cli.md) |
-| Ship a standalone app with Copilot | [Bundled CLI](./bundled-cli.md) |
-| Users sign in with GitHub | [GitHub OAuth](./github-oauth.md) |
-| Use your own model keys (OpenAI, Azure, etc.) | [BYOK](../auth/byok.md) |
-| Azure BYOK with Managed Identity (no API keys) | [Azure Managed Identity](./azure-managed-identity.md) |
-| Run the SDK on a server | [Backend Services](./backend-services.md) |
-| Serve multiple users / scale horizontally | [Scaling & Multi-Tenancy](./scaling.md) |
+| 最簡單的設定 | [本機 CLI](./local-cli.md) |
+| 打包成獨立 Copilot 應用程式 | [內嵌 CLI](./bundled-cli.md) |
+| 使用者透過 GitHub 登入 | [GitHub OAuth](./github-oauth.md) |
+| 使用你自己的模型金鑰（OpenAI、Azure 等） | [BYOK](../auth/byok.md) |
+| 透過受控識別進行 Azure BYOK（無需 API 金鑰） | [Azure 受控識別](./azure-managed-identity.md) |
+| 在伺服器上執行 SDK | [後端服務](./backend-services.md) |
+| 服務多使用者 / 水平擴充 | [擴充與多租戶](./scaling.md) |
 
-## Configuration Comparison
+## 設定比較
 
 ```mermaid
 flowchart LR
@@ -125,19 +125,19 @@ flowchart LR
     style Scale fill:#0d1117,stroke:#f0883e,color:#c9d1d9
 ```
 
-## Prerequisites
+## 先決條件
 
-All guides assume you have:
+所有指南都假設你已具備：
 
-- **Copilot CLI** installed ([Installation guide](https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli))
-- **One of the SDKs** installed:
-  - Node.js: `npm install @github/copilot-sdk`
-  - Python: `pip install github-copilot-sdk`
-  - Go: `go get github.com/github/copilot-sdk/go`
-  - .NET: `dotnet add package GitHub.Copilot.SDK`
+- **Copilot CLI** 已安裝（[安裝指南](https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli)）
+- **已安裝任一 SDK：**
+  - Node.js：`npm install @github/copilot-sdk`
+  - Python：`pip install github-copilot-sdk`
+  - Go：`go get github.com/github/copilot-sdk/go`
+  - .NET：`dotnet add package GitHub.Copilot.SDK`
 
-If you're brand new, start with the **[Getting Started tutorial](../getting-started.md)** first, then come back here for production configuration.
+如果你是第一次接觸，請先完成 **[入門教學](../getting-started.md)**，再回到這裡進行生產設定。
 
-## Next Steps
+## 下一步
 
-Pick the guide that matches your situation from the [decision matrix](#decision-matrix) above, or start with the persona description closest to your role.
+從上方的[決策矩陣](#決策矩陣)挑選符合你情境的指南，或從最接近你角色的描述開始。

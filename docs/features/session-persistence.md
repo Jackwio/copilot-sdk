@@ -1,10 +1,10 @@
-# Session Resume & Persistence
+# 工作階段恢復與持久化
 
-This guide walks you through the SDK's session persistence capabilities—how to pause work, resume it later, and manage sessions in production environments.
+本指南帶你了解 SDK 的工作階段持久化能力—如何暫停工作、稍後恢復，以及在生產環境中管理工作階段。
 
-## How Sessions Work
+## 工作階段如何運作
 
-When you create a session, the Copilot CLI maintains conversation history, tool state, and planning context. By default, this state lives in memory and disappears when the session ends. With persistence enabled, you can resume sessions across restarts, container migrations, or even different client instances.
+建立工作階段時，Copilot CLI 會維護對話歷史、工具狀態與規劃脈絡。預設狀態只存在記憶體中，工作階段結束就會消失。啟用持久化後，你可以在重啟、容器遷移，甚至不同用戶端實例之間恢復工作階段。
 
 ```mermaid
 flowchart LR
@@ -12,16 +12,16 @@ flowchart LR
     D --> B
 ```
 
-| State | What happens |
+| 狀態 | 發生什麼 |
 |-------|--------------|
-| **Create** | `session_id` assigned |
-| **Active** | Send prompts, tool calls, responses |
-| **Paused** | State saved to disk |
-| **Resume** | State loaded from disk |
+| **Create** | 指派 `session_id` |
+| **Active** | 發送提示、工具呼叫、回應 |
+| **Paused** | 狀態儲存到磁碟 |
+| **Resume** | 從磁碟載入狀態 |
 
-## Quick Start: Creating a Resumable Session
+## 快速開始：建立可恢復工作階段
 
-The key to resumable sessions is providing your own `session_id`. Without one, the SDK generates a random ID and the session can't be resumed later.
+可恢復工作階段的關鍵是提供你自己的 `session_id`。若未提供，SDK 會產生隨機 ID，之後無法恢復該工作階段。
 
 ### TypeScript
 
@@ -128,9 +128,9 @@ await session.SendAndWaitAsync(new MessageOptions { Prompt = "Analyze my codebas
 // Session state is automatically persisted
 ```
 
-## Resuming a Session
+## 恢復工作階段
 
-Later—minutes, hours, or even days—you can resume the session from where you left off.
+之後—幾分鐘、幾小時甚至幾天—你都可以從中斷處繼續。
 
 ```mermaid
 flowchart LR
@@ -231,29 +231,29 @@ var session = await client.ResumeSessionAsync("user-123-task-456");
 await session.SendAndWaitAsync(new MessageOptions { Prompt = "What did we discuss earlier?" });
 ```
 
-## Resume Options
+## 恢復選項
 
-When resuming a session, you can optionally reconfigure many settings. This is useful when you need to change the model, update tool configurations, or modify behavior.
+恢復工作階段時，你可以選擇重新設定多項參數。當你需要更換模型、更新工具設定或修改行為時特別有用。
 
-| Option | Description |
+| 選項 | 說明 |
 |--------|-------------|
-| `model` | Change the model for the resumed session |
-| `systemMessage` | Override or extend the system prompt |
-| `availableTools` | Restrict which tools are available |
-| `excludedTools` | Disable specific tools |
-| `provider` | Re-provide BYOK credentials (required for BYOK sessions) |
-| `reasoningEffort` | Adjust reasoning effort level |
-| `streaming` | Enable/disable streaming responses |
-| `workingDirectory` | Change the working directory |
-| `configDir` | Override configuration directory |
-| `mcpServers` | Configure MCP servers |
-| `customAgents` | Configure custom agents |
-| `agent` | Pre-select a custom agent by name |
-| `skillDirectories` | Directories to load skills from |
-| `disabledSkills` | Skills to disable |
-| `infiniteSessions` | Configure infinite session behavior |
+| `model` | 變更恢復後工作階段的模型 |
+| `systemMessage` | 覆寫或擴充系統提示 |
+| `availableTools` | 限制可用工具 |
+| `excludedTools` | 停用特定工具 |
+| `provider` | 重新提供 BYOK 憑證（BYOK 工作階段必填） |
+| `reasoningEffort` | 調整推理強度 |
+| `streaming` | 啟用/停用串流回應 |
+| `workingDirectory` | 變更工作目錄 |
+| `configDir` | 覆寫設定目錄 |
+| `mcpServers` | 設定 MCP 伺服器 |
+| `customAgents` | 設定自訂代理程式 |
+| `agent` | 以名稱預選自訂代理程式 |
+| `skillDirectories` | 載入技能的目錄 |
+| `disabledSkills` | 停用的技能 |
+| `infiniteSessions` | 設定無限工作階段行為 |
 
-### Example: Changing Model on Resume
+### 範例：在恢復時更換模型
 
 ```typescript
 // Resume with a different model
@@ -263,9 +263,9 @@ const session = await client.resumeSession("user-123-task-456", {
 });
 ```
 
-## Using BYOK (Bring Your Own Key) with Resumed Sessions
+## 在恢復工作階段時使用 BYOK（Bring Your Own Key）
 
-When using your own API keys, you must re-provide the provider configuration when resuming. API keys are never persisted to disk for security reasons.
+使用自有 API 金鑰時，恢復時必須再次提供供應商設定。出於安全考量，API 金鑰不會持久化到磁碟。
 
 ```typescript
 // Original session with BYOK
@@ -291,9 +291,9 @@ const resumed = await client.resumeSession("user-123-task-456", {
 });
 ```
 
-## What Gets Persisted?
+## 會持久化哪些內容？
 
-Session state is saved to `~/.copilot/session-state/{sessionId}/`:
+工作階段狀態會儲存在 `~/.copilot/session-state/{sessionId}/`：
 
 ```
 ~/.copilot/session-state/
@@ -308,32 +308,32 @@ Session state is saved to `~/.copilot/session-state/{sessionId}/`:
         └── notes.txt         # Working documents
 ```
 
-| Data | Persisted? | Notes |
+| 資料 | 是否持久化 | 說明 |
 |------|------------|-------|
-| Conversation history | ✅ Yes | Full message thread |
-| Tool call results | ✅ Yes | Cached for context |
-| Agent planning state | ✅ Yes | `plan.md` file |
-| Session artifacts | ✅ Yes | In `files/` directory |
-| Provider/API keys | ❌ No | Security: must re-provide |
-| In-memory tool state | ❌ No | Tools should be stateless |
+| 對話歷史 | ✅ 是 | 完整訊息串 |
+| 工具呼叫結果 | ✅ 是 | 快取以供脈絡使用 |
+| 代理程式規劃狀態 | ✅ 是 | `plan.md` 檔案 |
+| 工作階段產出物 | ✅ 是 | 位於 `files/` 目錄 |
+| 供應商/API 金鑰 | ❌ 否 | 安全考量：需再次提供 |
+| 記憶體內工具狀態 | ❌ 否 | 工具應設計為無狀態 |
 
-## Session ID Best Practices
+## 工作階段 ID 最佳實務
 
-Choose session IDs that encode ownership and purpose. This makes auditing and cleanup much easier.
+選擇能編碼擁有者與用途的工作階段 ID，讓稽核與清理更容易。
 
-| Pattern | Example | Use Case |
+| 模式 | 範例 | 使用情境 |
 |---------|---------|----------|
-| ❌ `abc123` | Random IDs | Hard to audit, no ownership info |
-| ✅ `user-{userId}-{taskId}` | `user-alice-pr-review-42` | Multi-user apps |
-| ✅ `tenant-{tenantId}-{workflow}` | `tenant-acme-onboarding` | Multi-tenant SaaS |
-| ✅ `{userId}-{taskId}-{timestamp}` | `alice-deploy-1706932800` | Time-based cleanup |
+| ❌ `abc123` | 隨機 ID | 難稽核、無擁有者資訊 |
+| ✅ `user-{userId}-{taskId}` | `user-alice-pr-review-42` | 多使用者應用 |
+| ✅ `tenant-{tenantId}-{workflow}` | `tenant-acme-onboarding` | 多租戶 SaaS |
+| ✅ `{userId}-{taskId}-{timestamp}` | `alice-deploy-1706932800` | 依時間清理 |
 
-**Benefits of structured IDs:**
-- Easy to audit: "Show all sessions for user alice"
-- Easy to clean up: "Delete all sessions older than X"
-- Natural access control: Parse user ID from session ID
+**結構化 ID 的優點：**
+- 易於稽核：「列出使用者 alice 的所有工作階段」
+- 易於清理：「刪除超過 X 的工作階段」
+- 自然存取控制：可從工作階段 ID 解析出使用者 ID
 
-### Example: Generating Session IDs
+### 範例：產生工作階段 ID
 
 ```typescript
 function createSessionId(userId: string, taskType: string): string {
@@ -356,9 +356,9 @@ session_id = create_session_id("alice", "code-review")
 # → "alice-code-review-1706932800"
 ```
 
-## Managing Session Lifecycle
+## 管理工作階段生命週期
 
-### Listing Active Sessions
+### 列出活躍工作階段
 
 ```typescript
 // List all sessions
@@ -373,7 +373,7 @@ for (const session of sessions) {
 const repoSessions = await client.listSessions({ repository: "owner/repo" });
 ```
 
-### Cleaning Up Old Sessions
+### 清理舊工作階段
 
 ```typescript
 async function cleanupExpiredSessions(maxAgeMs: number) {
@@ -393,9 +393,9 @@ async function cleanupExpiredSessions(maxAgeMs: number) {
 await cleanupExpiredSessions(24 * 60 * 60 * 1000);
 ```
 
-### Disconnecting from a Session (`disconnect`)
+### 中斷工作階段連線（`disconnect`）
 
-When a task completes, disconnect from the session explicitly rather than waiting for timeouts. This releases in-memory resources but **preserves session data on disk**, so the session can still be resumed later:
+當任務完成時，請明確中斷工作階段，而不是等待逾時。這會釋放記憶體資源，但 **保留磁碟上的工作階段資料**，因此之後仍可恢復：
 
 ```typescript
 try {
@@ -411,38 +411,38 @@ try {
 }
 ```
 
-Each SDK also provides idiomatic automatic cleanup patterns:
+各 SDK 也提供語言慣用的自動清理模式：
 
-| Language | Pattern | Example |
+| 語言 | 模式 | 範例 |
 |----------|---------|---------|
 | **TypeScript** | `Symbol.asyncDispose` | `await using session = await client.createSession(config);` |
-| **Python** | `async with` context manager | `async with await client.create_session(config) as session:` |
+| **Python** | `async with` 內容管理器 | `async with await client.create_session(config) as session:` |
 | **C#** | `IAsyncDisposable` | `await using var session = await client.CreateSessionAsync(config);` |
 | **Go** | `defer` | `defer session.Disconnect()` |
 
-> **Note:** `destroy()` is deprecated in favor of `disconnect()`. Existing code using `destroy()` will continue to work but should be migrated.
+> **注意：** `destroy()` 已被 `disconnect()` 取代。現有使用 `destroy()` 的程式碼仍可運作，但建議遷移。
 
-### Permanently Deleting a Session (`deleteSession`)
+### 永久刪除工作階段（`deleteSession`）
 
-To permanently remove a session and all its data from disk (conversation history, planning state, artifacts), use `deleteSession`. This is irreversible — the session **cannot** be resumed after deletion:
+若要永久移除工作階段及其所有磁碟資料（對話歷史、規劃狀態、產出物），請使用 `deleteSession`。此操作不可逆—刪除後 **無法** 恢復：
 
 ```typescript
 // Permanently remove session data
 await client.deleteSession("user-123-task-456");
 ```
 
-> **`disconnect()` vs `deleteSession()`:** `disconnect()` releases in-memory resources but keeps session data on disk for later resumption. `deleteSession()` permanently removes everything, including files on disk.
+> **`disconnect()` vs `deleteSession()`：** `disconnect()` 釋放記憶體資源但保留磁碟資料，以便稍後恢復。`deleteSession()` 會永久移除所有資料（含磁碟檔案）。
 
-## Automatic Cleanup: Idle Timeout
+## 自動清理：閒置逾時
 
-The CLI has a built-in 30-minute idle timeout. Sessions without activity are automatically cleaned up:
+CLI 內建 30 分鐘閒置逾時。沒有活動的工作階段會被自動清理：
 
 ```mermaid
 flowchart LR
     A["⚡ Last Activity"] --> B["⏳ 25 min<br/>timeout_warning"] --> C["🧹 30 min<br/>destroyed"]
 ```
 
-Listen for idle events to know when work completes:
+監聽閒置事件以了解工作何時完成：
 
 ```typescript
 session.on("session.idle", (event) => {
@@ -450,11 +450,11 @@ session.on("session.idle", (event) => {
 });
 ```
 
-## Deployment Patterns
+## 部署模式
 
-### Pattern 1: One CLI Server Per User (Recommended)
+### 模式 1：每位使用者一個 CLI 伺服器（建議）
 
-Best for: Strong isolation, multi-tenant environments, Azure Dynamic Sessions.
+最適合：強隔離、多租戶環境、Azure 動態工作階段（Azure Dynamic Sessions）。
 
 ```mermaid
 flowchart LR
@@ -468,11 +468,11 @@ flowchart LR
     CC --> SC[(Storage C)]
 ```
 
-**Benefits:** ✅ Complete isolation | ✅ Simple security | ✅ Easy scaling
+**優點：** ✅ 完整隔離 | ✅ 安全簡單 | ✅ 易於擴充
 
-### Pattern 2: Shared CLI Server (Resource Efficient)
+### 模式 2：共享 CLI 伺服器（資源效率高）
 
-Best for: Internal tools, trusted environments, resource-constrained setups.
+最適合：內部工具、信任環境、資源受限部署。
 
 ```mermaid
 flowchart LR
@@ -484,10 +484,10 @@ flowchart LR
     CLI --> SC[Session C]
 ```
 
-**Requirements:**
-- ⚠️ Unique session IDs per user
-- ⚠️ Application-level access control
-- ⚠️ Session ID validation before operations
+**要求：**
+- ⚠️ 每位使用者需唯一工作階段 ID
+- ⚠️ 應用層存取控制
+- ⚠️ 操作前驗證工作階段 ID
 
 ```typescript
 // Application-level access control for shared CLI
@@ -507,13 +507,13 @@ async function resumeSessionWithAuth(
 }
 ```
 
-## Azure Dynamic Sessions
+## Azure 動態工作階段（Azure Dynamic Sessions）
 
-For serverless/container deployments where containers can restart or migrate:
+針對可無伺服器/容器部署、容器可能重啟或遷移的情境：
 
-### Mount Persistent Storage
+### 掛載持久化儲存
 
-The session state directory must be mounted to persistent storage:
+工作階段狀態目錄必須掛載到持久化儲存：
 
 ```yaml
 # Azure Container Instance example
@@ -545,11 +545,11 @@ flowchart LR
     end
 ```
 
-**Session survives container restarts!**
+**工作階段可跨容器重啟存活！**
 
-## Infinite Sessions for Long-Running Workflows
+## 長流程的無限工作階段
 
-For workflows that might exceed context limits, enable infinite sessions with automatic compaction:
+對可能超出脈絡限制的工作流程，可啟用無限工作階段與自動壓縮：
 
 ```typescript
 const session = await client.createSession({
@@ -562,20 +562,20 @@ const session = await client.createSession({
 });
 ```
 
-> **Note:** Thresholds are context utilization ratios (0.0-1.0), not absolute token counts. See the [Compatibility Guide](../troubleshooting/compatibility.md) for details.
+> **注意：** 門檻是脈絡使用率（0.0-1.0），不是絕對權杖數。詳情請見 [相容性指南](../troubleshooting/compatibility.md)。
 
-## Limitations & Considerations
+## 限制與注意事項
 
-| Limitation | Description | Mitigation |
+| 限制 | 說明 | 緩解方式 |
 |------------|-------------|------------|
-| **BYOK re-authentication** | API keys aren't persisted | Store keys in your secret manager; provide on resume |
-| **Writable storage** | `~/.copilot/session-state/` must be writable | Mount persistent volume in containers |
-| **No session locking** | Concurrent access to same session is undefined | Implement application-level locking or queue |
-| **Tool state not persisted** | In-memory tool state is lost | Design tools to be stateless or persist their own state |
+| **BYOK 需重新驗證** | API 金鑰不會持久化 | 將金鑰存放在秘密管理服務中；恢復時再提供 |
+| **可寫入儲存** | `~/.copilot/session-state/` 必須可寫 | 容器中掛載持久化磁碟 |
+| **無工作階段鎖定** | 同一工作階段的並行存取行為未定義 | 實作應用層鎖定或佇列 |
+| **工具狀態不持久化** | 記憶體內工具狀態會遺失 | 將工具設計為無狀態或自行持久化 |
 
-### Handling Concurrent Access
+### 處理並行存取
 
-The SDK doesn't provide built-in session locking. If multiple clients might access the same session:
+SDK 沒有內建工作階段鎖定。若多個用戶端可能同時存取同一工作階段：
 
 ```typescript
 // Option 1: Application-level locking with Redis
@@ -608,20 +608,20 @@ await withSessionLock("user-123-task-456", async () => {
 });
 ```
 
-## Summary
+## 摘要
 
-| Feature | How to Use |
+| 功能 | 使用方式 |
 |---------|------------|
-| **Create resumable session** | Provide your own `sessionId` |
-| **Resume session** | `client.resumeSession(sessionId)` |
-| **BYOK resume** | Re-provide `provider` config |
-| **List sessions** | `client.listSessions(filter?)` |
-| **Disconnect from active session** | `session.disconnect()` — releases in-memory resources; session data on disk is preserved for resumption |
-| **Delete session permanently** | `client.deleteSession(sessionId)` — permanently removes all session data from disk; cannot be resumed |
-| **Containerized deployment** | Mount `~/.copilot/session-state/` to persistent storage |
+| **建立可恢復工作階段** | 提供自訂 `sessionId` |
+| **恢復工作階段** | `client.resumeSession(sessionId)` |
+| **BYOK 恢復** | 重新提供 `provider` 設定 |
+| **列出工作階段** | `client.listSessions(filter?)` |
+| **中斷活躍工作階段** | `session.disconnect()` — 釋放記憶體資源；保留磁碟資料以便恢復 |
+| **永久刪除工作階段** | `client.deleteSession(sessionId)` — 永久移除磁碟上所有資料；不可恢復 |
+| **容器化部署** | 將 `~/.copilot/session-state/` 掛載到持久化儲存 |
 
-## Next Steps
+## 下一步
 
-- [Hooks Overview](../hooks/index.md) - Customize session behavior with hooks
-- [Compatibility Guide](../troubleshooting/compatibility.md) - SDK vs CLI feature comparison
-- [Debugging Guide](../troubleshooting/debugging.md) - Troubleshoot session issues
+- [鉤子總覽](../hooks/index.md) - 用鉤子自訂工作階段行為
+- [相容性指南](../troubleshooting/compatibility.md) - SDK 與 CLI 功能比較
+- [除錯指南](../troubleshooting/debugging.md) - 排查工作階段問題

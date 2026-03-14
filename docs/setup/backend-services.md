@@ -1,12 +1,12 @@
-# Backend Services Setup
+# 後端服務設定
 
-Run the Copilot SDK in server-side applications — APIs, web backends, microservices, and background workers. The CLI runs as a headless server that your backend code connects to over the network.
+在伺服器端應用程式中執行 Copilot SDK——API、Web 後端、微服務與背景工作者。CLI 會以無頭伺服器模式執行，你的後端程式透過網路連線。
 
-**Best for:** Web app backends, API services, internal tools, CI/CD integrations, any server-side workload.
+**最適合：** Web 應用後端、API 服務、內部工具、CI/CD 整合、任何伺服器端工作負載。
 
-## How It Works
+## 運作方式
 
-Instead of the SDK spawning a CLI child process, you run the CLI independently in **headless server mode**. Your backend connects to it over TCP using the `cliUrl` option.
+SDK 不再啟動 CLI 子行程，而是由你獨立以 **無頭伺服器模式** 執行 CLI。你的後端透過 `cliUrl` 選項以 TCP 連線。
 
 ```mermaid
 flowchart TB
@@ -30,13 +30,13 @@ flowchart TB
     style CLIServer fill:#0d1117,stroke:#3fb950,color:#c9d1d9
 ```
 
-**Key characteristics:**
-- CLI runs as a persistent server process (not spawned per request)
-- SDK connects over TCP — CLI and app can run in different containers
-- Multiple SDK clients can share one CLI server
-- Works with any auth method (GitHub tokens, env vars, BYOK)
+**主要特性：**
+- CLI 以常駐伺服器行程執行（非每個請求都啟動）
+- SDK 透過 TCP 連線—CLI 與應用程式可在不同容器中執行
+- 多個 SDK 用戶端可共用同一台 CLI 伺服器
+- 支援任何驗證方式（GitHub 權杖、環境變數、BYOK）
 
-## Architecture: Auto-Managed vs. External CLI
+## 架構：自動管理 vs. 外部 CLI
 
 ```mermaid
 flowchart LR
@@ -54,9 +54,9 @@ flowchart LR
     style External fill:#0d1117,stroke:#3fb950,color:#c9d1d9
 ```
 
-## Step 1: Start the CLI in Headless Mode
+## 步驟 1：以無頭模式啟動 CLI
 
-Run the CLI as a background server:
+將 CLI 作為背景伺服器執行：
 
 ```bash
 # Start with a specific port
@@ -67,7 +67,7 @@ copilot --headless
 # Output: Listening on http://localhost:52431
 ```
 
-For production, run it as a system service or in a container:
+在生產環境中，請以系統服務或容器方式執行：
 
 ```bash
 # Docker
@@ -84,7 +84,7 @@ Environment=COPILOT_GITHUB_TOKEN=your-token
 Restart=always
 ```
 
-## Step 2: Connect the SDK
+## 步驟 2：連線 SDK
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -227,11 +227,11 @@ var response = await session.SendAndWaitAsync(
 
 </details>
 
-## Authentication for Backend Services
+## 後端服務的驗證方式
 
-### Environment Variable Tokens
+### 環境變數權杖
 
-The simplest approach — set a token on the CLI server:
+最簡單的方式—在 CLI 伺服器上設定權杖：
 
 ```mermaid
 flowchart LR
@@ -252,9 +252,9 @@ export COPILOT_GITHUB_TOKEN="gho_service_account_token"
 copilot --headless --port 4321
 ```
 
-### Per-User Tokens (OAuth)
+### 依使用者權杖（OAuth）
 
-Pass individual user tokens when creating sessions. See [GitHub OAuth](./github-oauth.md) for the full flow.
+建立工作階段時傳入各使用者權杖。完整流程請見 [GitHub OAuth](./github-oauth.md)。
 
 ```typescript
 // Your API receives user tokens from your auth layer
@@ -278,9 +278,9 @@ app.post("/chat", authMiddleware, async (req, res) => {
 });
 ```
 
-### BYOK (No GitHub Auth)
+### BYOK（不需 GitHub 驗證）
 
-Use your own API keys for the model provider. See [BYOK](../auth/byok.md) for details.
+使用你自己的模型供應商 API 金鑰。詳情請見 [BYOK](../auth/byok.md)。
 
 ```typescript
 const client = new CopilotClient({
@@ -297,9 +297,9 @@ const session = await client.createSession({
 });
 ```
 
-## Common Backend Patterns
+## 常見後端模式
 
-### Web API with Express
+### 使用 Express 的 Web API
 
 ```mermaid
 flowchart TB
@@ -353,7 +353,7 @@ app.post("/api/chat", async (req, res) => {
 app.listen(3000);
 ```
 
-### Background Worker
+### 背景工作者
 
 ```typescript
 import { CopilotClient } from "@github/copilot-sdk";
@@ -378,7 +378,7 @@ async function processJob(job: Job) {
 }
 ```
 
-### Docker Compose Deployment
+### Docker Compose 部署
 
 ```yaml
 version: "3.8"
@@ -425,9 +425,9 @@ flowchart TB
     style Docker fill:#0d1117,stroke:#58a6ff,color:#c9d1d9
 ```
 
-## Health Checks
+## 健康檢查
 
-Monitor the CLI server's health:
+監控 CLI 伺服器健康狀態：
 
 ```typescript
 // Periodic health check
@@ -441,9 +441,9 @@ async function checkCLIHealth(): Promise<boolean> {
 }
 ```
 
-## Session Cleanup
+## 工作階段清理
 
-Backend services should actively clean up sessions to avoid resource leaks:
+後端服務應主動清理工作階段以避免資源洩漏：
 
 ```typescript
 // Clean up expired sessions periodically
@@ -463,25 +463,25 @@ async function cleanupSessions(maxAgeMs: number) {
 setInterval(() => cleanupSessions(24 * 60 * 60 * 1000), 60 * 60 * 1000);
 ```
 
-## Limitations
+## 限制
 
-| Limitation | Details |
+| 限制 | 說明 |
 |------------|---------|
-| **Single CLI server = single point of failure** | See [Scaling guide](./scaling.md) for HA patterns |
-| **No built-in auth between SDK and CLI** | Secure the network path (same host, VPC, etc.) |
-| **Session state on local disk** | Mount persistent storage for container restarts |
-| **30-minute idle timeout** | Sessions without activity are auto-cleaned |
+| **單一 CLI 伺服器 = 單點故障** | 請參考 [擴充指南](./scaling.md) 了解高可用模式 |
+| **SDK 與 CLI 之間無內建驗證** | 請保護網路路徑（同主機、VPC 等） |
+| **工作階段狀態在本機磁碟** | 容器重啟請掛載持久化儲存 |
+| **30 分鐘閒置逾時** | 長時間無活動的工作階段會自動清理 |
 
-## When to Move On
+## 何時該升級配置
 
-| Need | Next Guide |
+| 需求 | 下一個指南 |
 |------|-----------|
-| Multiple CLI servers / high availability | [Scaling & Multi-Tenancy](./scaling.md) |
-| GitHub account auth for users | [GitHub OAuth](./github-oauth.md) |
-| Your own model keys | [BYOK](../auth/byok.md) |
+| 多個 CLI 伺服器 / 高可用 | [擴充與多租戶](./scaling.md) |
+| 使用者以 GitHub 帳號驗證 | [GitHub OAuth](./github-oauth.md) |
+| 你自己的模型金鑰 | [BYOK](../auth/byok.md) |
 
-## Next Steps
+## 下一步
 
-- **[Scaling & Multi-Tenancy](./scaling.md)** — Handle more users, add redundancy
-- **[Session Persistence](../features/session-persistence.md)** — Resume sessions across restarts
-- **[GitHub OAuth](./github-oauth.md)** — Add user authentication
+- **[擴充與多租戶](./scaling.md)** — 處理更多使用者、加入備援
+- **[工作階段持久化](../features/session-persistence.md)** — 重啟後恢復工作階段
+- **[GitHub OAuth](./github-oauth.md)** — 加入使用者驗證

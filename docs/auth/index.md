@@ -1,26 +1,26 @@
-# Authentication
+# 驗證
 
-The GitHub Copilot SDK supports multiple authentication methods to fit different use cases. Choose the method that best matches your deployment scenario.
+GitHub Copilot SDK 支援多種驗證方式，以符合不同使用情境。請選擇最符合你部署場景的方法。
 
-## Authentication Methods
+## 驗證方式
 
-| Method | Use Case | Copilot Subscription Required |
+| 方法 | 使用情境 | 是否需要 Copilot 訂閱 |
 |--------|----------|-------------------------------|
-| [GitHub Signed-in User](#github-signed-in-user) | Interactive apps where users sign in with GitHub | Yes |
-| [OAuth GitHub App](#oauth-github-app) | Apps acting on behalf of users via OAuth | Yes |
-| [Environment Variables](#environment-variables) | CI/CD, automation, server-to-server | Yes |
-| [BYOK (Bring Your Own Key)](./byok.md) | Using your own API keys (Azure AI Foundry, OpenAI, etc.) | No |
+| [GitHub 已登入使用者](#github-已登入使用者) | 使用者透過 GitHub 登入的互動式應用 | 是 |
+| [GitHub OAuth App](#oauth-github-app) | 透過 OAuth 代表使用者行為的應用 | 是 |
+| [環境變數](#環境變數) | CI/CD、自動化、伺服器對伺服器 | 是 |
+| [BYOK (Bring Your Own Key)](./byok.md) | 使用你自己的 API 金鑰（Azure AI Foundry、OpenAI 等） | 否 |
 
-## GitHub Signed-in User
+## GitHub 已登入使用者
 
-This is the default authentication method when running the Copilot CLI interactively. Users authenticate via GitHub OAuth device flow, and the SDK uses their stored credentials.
+這是以互動方式執行 Copilot CLI 時的預設驗證方式。使用者透過 GitHub OAuth 裝置流程驗證，SDK 會使用其儲存的憑證。
 
-**How it works:**
-1. User runs `copilot` CLI and signs in via GitHub OAuth
-2. Credentials are stored securely in the system keychain
-3. SDK automatically uses stored credentials
+**運作方式：**
+1. 使用者執行 `copilot` CLI 並透過 GitHub OAuth 登入
+2. 憑證安全地儲存在系統鑰匙圈
+3. SDK 自動使用已儲存的憑證
 
-**SDK Configuration:**
+**SDK 設定：**
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -85,21 +85,21 @@ await using var client = new CopilotClient();
 
 </details>
 
-**When to use:**
-- Desktop applications where users interact directly
-- Development and testing environments
-- Any scenario where a user can sign in interactively
+**適用情境：**
+- 使用者直接互動的桌面應用程式
+- 開發與測試環境
+- 任何可互動登入的情境
 
-## OAuth GitHub App
+## GitHub OAuth App 驗證
 
-Use an OAuth GitHub App to authenticate users through your application and pass their credentials to the SDK. This enables your application to make Copilot API requests on behalf of users who authorize your app.
+使用 GitHub OAuth App 讓使用者透過你的應用程式驗證，並將其憑證傳給 SDK。這讓你的應用程式可以代表授權使用者發出 Copilot API 請求。
 
-**How it works:**
-1. User authorizes your OAuth GitHub App
-2. Your app receives a user access token (`gho_` or `ghu_` prefix)
-3. Pass the token to the SDK via `githubToken` option
+**運作方式：**
+1. 使用者授權你的 GitHub OAuth App
+2. 你的應用程式取得使用者存取權杖（`gho_` 或 `ghu_` 前綴）
+3. 透過 `githubToken` 選項將權杖傳給 SDK
 
-**SDK Configuration:**
+**SDK 設定：**
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -189,35 +189,35 @@ await using var client = new CopilotClient(new CopilotClientOptions
 
 </details>
 
-**Supported token types:**
-- `gho_` - OAuth user access tokens
-- `ghu_` - GitHub App user access tokens  
-- `github_pat_` - Fine-grained personal access tokens
+**支援的權杖類型：**
+- `gho_` - OAuth 使用者存取權杖
+- `ghu_` - GitHub App 使用者存取權杖  
+- `github_pat_` - 細粒度 Personal Access Token
 
-**Not supported:**
-- `ghp_` - Classic personal access tokens (deprecated)
+**不支援：**
+- `ghp_` - 傳統 Personal Access Token（已淘汰）
 
-**When to use:**
-- Web applications where users sign in via GitHub
-- SaaS applications building on top of Copilot
-- Any multi-user application where you need to make requests on behalf of different users
+**適用情境：**
+- 使用者透過 GitHub 登入的 Web 應用程式
+- 建立在 Copilot 之上的 SaaS 應用
+- 需要代表不同使用者發出請求的多使用者應用
 
-## Environment Variables
+## 環境變數
 
-For automation, CI/CD pipelines, and server-to-server scenarios, you can authenticate using environment variables.
+在自動化、CI/CD 流水線與伺服器對伺服器情境中，可使用環境變數進行驗證。
 
-**Supported environment variables (in priority order):**
-1. `COPILOT_GITHUB_TOKEN` - Recommended for explicit Copilot usage
-2. `GH_TOKEN` - GitHub CLI compatible
-3. `GITHUB_TOKEN` - GitHub Actions compatible
+**支援的環境變數（依優先順序）：**
+1. `COPILOT_GITHUB_TOKEN` - 建議用於明確的 Copilot 使用情境
+2. `GH_TOKEN` - 與 GitHub CLI 相容
+3. `GITHUB_TOKEN` - 與 GitHub Actions 相容
 
-**How it works:**
-1. Set one of the supported environment variables with a valid token
-2. The SDK automatically detects and uses the token
+**運作方式：**
+1. 設定其中一個支援的環境變數並提供有效權杖
+2. SDK 會自動偵測並使用該權杖
 
-**SDK Configuration:**
+**SDK 設定：**
 
-No code changes needed—the SDK automatically detects environment variables:
+不需要修改程式碼—SDK 會自動偵測環境變數：
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -244,42 +244,42 @@ await client.start()
 
 </details>
 
-**When to use:**
-- CI/CD pipelines (GitHub Actions, Jenkins, etc.)
-- Automated testing
-- Server-side applications with service accounts
-- Development when you don't want to use interactive login
+**適用情境：**
+- CI/CD 流水線（GitHub Actions、Jenkins 等）
+- 自動化測試
+- 使用服務帳號的伺服器端應用
+- 不想使用互動登入的開發情境
 
-## BYOK (Bring Your Own Key)
+## BYOK（Bring Your Own Key）
 
-BYOK allows you to use your own API keys from model providers like Azure AI Foundry, OpenAI, or Anthropic. This bypasses GitHub Copilot authentication entirely.
+BYOK 讓你使用自己的模型供應商 API 金鑰（如 Azure AI Foundry、OpenAI 或 Anthropic）。這完全繞過 GitHub Copilot 驗證。
 
-**Key benefits:**
-- No GitHub Copilot subscription required
-- Use enterprise model deployments
-- Direct billing with your model provider
-- Support for Azure AI Foundry, OpenAI, Anthropic, and OpenAI-compatible endpoints
+**主要優點：**
+- 不需要 GitHub Copilot 訂閱
+- 可使用企業模型部署
+- 直接向模型供應商計費
+- 支援 Azure AI Foundry、OpenAI、Anthropic 與 OpenAI 相容 endpoint
 
-**See the [BYOK documentation](./byok.md) for complete details**, including:
-- Azure AI Foundry setup
-- Provider configuration options
-- Limitations and considerations
-- Complete code examples
+**完整細節請參考 [BYOK 文件](./byok.md)**，包含：
+- Azure AI Foundry 設定
+- 供應商設定選項
+- 限制與注意事項
+- 完整程式碼範例
 
-## Authentication Priority
+## 驗證優先順序
 
-When multiple authentication methods are available, the SDK uses them in this priority order:
+當有多種驗證方式可用時，SDK 會依下列優先順序使用：
 
-1. **Explicit `githubToken`** - Token passed directly to SDK constructor
-2. **HMAC key** - `CAPI_HMAC_KEY` or `COPILOT_HMAC_KEY` environment variables
-3. **Direct API token** - `GITHUB_COPILOT_API_TOKEN` with `COPILOT_API_URL`
-4. **Environment variable tokens** - `COPILOT_GITHUB_TOKEN` → `GH_TOKEN` → `GITHUB_TOKEN`
-5. **Stored OAuth credentials** - From previous `copilot` CLI login
-6. **GitHub CLI** - `gh auth` credentials
+1. **明確指定 `githubToken`** - 直接傳給 SDK 建構子的權杖
+2. **HMAC 金鑰** - `CAPI_HMAC_KEY` 或 `COPILOT_HMAC_KEY` 環境變數
+3. **直接 API 權杖** - `COPILOT_API_URL` 搭配 `GITHUB_COPILOT_API_TOKEN`
+4. **環境變數權杖** - `COPILOT_GITHUB_TOKEN` → `GH_TOKEN` → `GITHUB_TOKEN`
+5. **已儲存的 OAuth 憑證** - 先前 `copilot` CLI 登入取得
+6. **GitHub CLI** - `gh auth` 憑證
 
-## Disabling Auto-Login
+## 停用自動登入
 
-To prevent the SDK from automatically using stored credentials or `gh` CLI auth, use the `useLoggedInUser: false` option:
+若要避免 SDK 自動使用已儲存的憑證或 `gh` CLI 驗證，請使用 `useLoggedInUser: false`：
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -351,8 +351,8 @@ await using var client = new CopilotClient(new CopilotClientOptions
 
 </details>
 
-## Next Steps
+## 下一步
 
-- [BYOK Documentation](./byok.md) - Learn how to use your own API keys
-- [Getting Started Guide](../getting-started.md) - Build your first Copilot-powered app
-- [MCP Servers](../features/mcp.md) - Connect to external tools
+- [BYOK 文件](./byok.md) - 了解如何使用自己的 API 金鑰
+- [入門指南](../getting-started.md) - 建立你的第一個 Copilot 應用程式
+- [MCP 伺服器](../features/mcp.md) - 連線至外部工具

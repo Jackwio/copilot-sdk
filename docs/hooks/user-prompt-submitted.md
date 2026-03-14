@@ -1,13 +1,13 @@
-# User Prompt Submitted Hook
+# 使用者提示已送出鉤子
 
-The `onUserPromptSubmitted` hook is called when a user submits a message. Use it to:
+當使用者送出訊息時會呼叫 `onUserPromptSubmitted` 鉤子。可用於：
 
-- Modify or enhance user prompts
-- Add context before processing
-- Filter or validate user input
-- Implement prompt templates
+- 修改或強化使用者提示
+- 在處理前補充脈絡
+- 過濾或驗證使用者輸入
+- 實作提示範本
 
-## Hook Signature
+## 鉤子簽章
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -99,27 +99,27 @@ public delegate Task<UserPromptSubmittedHookOutput?> UserPromptSubmittedHandler(
 
 </details>
 
-## Input
+## 輸入
 
-| Field | Type | Description |
+| 欄位 | 型別 | 說明 |
 |-------|------|-------------|
-| `timestamp` | number | Unix timestamp when the hook was triggered |
-| `cwd` | string | Current working directory |
-| `prompt` | string | The user's submitted prompt |
+| `timestamp` | number | 鉤子觸發時的 Unix 時間戳 |
+| `cwd` | string | 目前工作目錄 |
+| `prompt` | string | 使用者送出的提示 |
 
-## Output
+## 輸出
 
-Return `null` or `undefined` to use the prompt unchanged. Otherwise, return an object with any of these fields:
+回傳 `null` 或 `undefined` 表示提示原樣使用。否則回傳包含下列任一欄位的物件：
 
-| Field | Type | Description |
+| 欄位 | 型別 | 說明 |
 |-------|------|-------------|
-| `modifiedPrompt` | string | Modified prompt to use instead of original |
-| `additionalContext` | string | Extra context added to the conversation |
-| `suppressOutput` | boolean | If true, suppress the assistant's response output |
+| `modifiedPrompt` | string | 用來取代原提示的修改後提示 |
+| `additionalContext` | string | 加入對話的額外脈絡 |
+| `suppressOutput` | boolean | 若為 true，抑制助理回應輸出 |
 
-## Examples
+## 範例
 
-### Log All User Prompts
+### 記錄所有使用者提示
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -236,7 +236,7 @@ var session = await client.CreateSessionAsync(new SessionConfig
 
 </details>
 
-### Add Project Context
+### 加入專案脈絡
 
 ```typescript
 const session = await client.createSession({
@@ -256,7 +256,7 @@ Framework: ${projectInfo.framework}
 });
 ```
 
-### Expand Shorthand Commands
+### 展開簡寫指令
 
 ```typescript
 const SHORTCUTS: Record<string, string> = {
@@ -283,7 +283,7 @@ const session = await client.createSession({
 });
 ```
 
-### Content Filtering
+### 內容過濾
 
 ```typescript
 const BLOCKED_PATTERNS = [
@@ -310,7 +310,7 @@ const session = await client.createSession({
 });
 ```
 
-### Enforce Prompt Length Limits
+### 限制提示長度
 
 ```typescript
 const MAX_PROMPT_LENGTH = 10000;
@@ -331,7 +331,7 @@ const session = await client.createSession({
 });
 ```
 
-### Add User Preferences
+### 加入使用者偏好
 
 ```typescript
 interface UserPreferences {
@@ -365,7 +365,7 @@ const session = await client.createSession({
 });
 ```
 
-### Rate Limiting
+### 速率限制
 
 ```typescript
 const promptTimestamps: number[] = [];
@@ -396,7 +396,7 @@ const session = await client.createSession({
 });
 ```
 
-### Prompt Templates
+### 提示範本
 
 ```typescript
 const TEMPLATES: Record<string, (args: string) => string> = {
@@ -432,20 +432,20 @@ const session = await client.createSession({
 });
 ```
 
-## Best Practices
+## 最佳實務
 
-1. **Preserve user intent** - When modifying prompts, ensure the core intent remains clear.
+1. **保留使用者意圖** - 修改提示時，確保核心意圖仍清楚。
 
-2. **Be transparent about modifications** - If you significantly change a prompt, consider logging or notifying the user.
+2. **對修改保持透明** - 若大幅改寫提示，建議記錄或通知使用者。
 
-3. **Use `additionalContext` over `modifiedPrompt`** - Adding context is less intrusive than rewriting the prompt.
+3. **優先使用 `additionalContext`** - 加入脈絡比改寫提示更不具侵入性。
 
-4. **Provide clear rejection reasons** - When rejecting prompts, explain why and how to fix it.
+4. **提供清楚的拒絕原因** - 拒絕提示時，說明原因與修正方式。
 
-5. **Keep processing fast** - This hook runs on every user message. Avoid slow operations.
+5. **保持處理快速** - 此鉤子會在每次使用者訊息時執行，避免耗時操作。
 
-## See Also
+## 另請參考
 
-- [Hooks Overview](./index.md)
-- [Session Lifecycle Hooks](./session-lifecycle.md)
-- [Pre-Tool Use Hook](./pre-tool-use.md)
+- [鉤子總覽](./index.md)
+- [工作階段生命週期鉤子](./session-lifecycle.md)
+- [工具使用前鉤子](./pre-tool-use.md)

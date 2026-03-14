@@ -1,10 +1,10 @@
-# Streaming Session Events
+# 串流工作階段事件
 
-Every action the Copilot agent takes — thinking, writing code, running tools — is emitted as a **session event** you can subscribe to. This guide is a field-level reference for each event type so you know exactly what data to expect without reading the SDK source.
+Copilot 代理程式的每個動作—思考、寫程式、執行工具—都會發出 **工作階段事件**，你可以訂閱這些事件。本指南提供每個事件類型的欄位級參考，讓你不必閱讀 SDK 原始碼就能精準了解資料內容。
 
-## Overview
+## 概覽
 
-When `streaming: true` is set on a session, the SDK emits **ephemeral** events in real time (deltas, progress updates) alongside **persisted** events (complete messages, tool results). All events share a common envelope and carry a `data` payload whose shape depends on the event `type`.
+當在工作階段設定 `streaming: true` 時，SDK 會即時發出 **暫時性** 事件（增量、進度更新）與 **持久化** 事件（完整訊息、工具結果）。所有事件都有共同封裝，並帶有 `data` 負載，其結構依事件 `type` 而定。
 
 ```mermaid
 sequenceDiagram
@@ -40,27 +40,27 @@ sequenceDiagram
     SDK-->>App: event
 ```
 
-| Concept | Description |
+| 概念 | 說明 |
 |---------|-------------|
-| **Ephemeral event** | Transient; streamed in real time but **not** persisted to the session log. Not replayed on session resume. |
-| **Persisted event** | Saved to the session event log on disk. Replayed when resuming a session. |
-| **Delta event** | An ephemeral streaming chunk (text or reasoning). Accumulate deltas to build the complete content. |
-| **`parentId` chain** | Each event's `parentId` points to the previous event, forming a linked list you can walk. |
+| **暫時性事件** | 暫時性；即時串流但 **不** 會持久化到工作階段記錄。恢復工作階段時不會重播。 |
+| **持久化事件** | 會儲存在磁碟上的工作階段事件記錄。恢復工作階段時會重播。 |
+| **增量事件** | 暫時性的串流片段（文字或推理）。累積增量可拼出完整內容。 |
+| **`parentId` 鏈** | 每個事件的 `parentId` 指向前一個事件，形成可遍歷的鏈結列表。 |
 
-## Event Envelope
+## 事件封裝
 
-Every session event, regardless of type, includes these fields:
+每個工作階段事件不論類型都包含下列欄位：
 
-| Field | Type | Description |
+| 欄位 | 型別 | 說明 |
 |-------|------|-------------|
-| `id` | `string` (UUID v4) | Unique event identifier |
-| `timestamp` | `string` (ISO 8601) | When the event was created |
-| `parentId` | `string \| null` | ID of the previous event in the chain; `null` for the first event |
-| `ephemeral` | `boolean?` | `true` for transient events; absent or `false` for persisted events |
-| `type` | `string` | Event type discriminator (see tables below) |
-| `data` | `object` | Event-specific payload |
+| `id` | `string`（UUID v4） | 事件唯一識別碼 |
+| `timestamp` | `string`（ISO 8601） | 事件建立時間 |
+| `parentId` | `string \| null` | 鏈中的前一事件 ID；第一個事件為 `null` |
+| `ephemeral` | `boolean?` | 暫時性事件為 `true`；持久化事件為缺省或 `false` |
+| `type` | `string` | 事件類型識別子（見下方表格） |
+| `data` | `object` | 事件專屬負載 |
 
-## Subscribing to Events
+## 訂閱事件
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -191,532 +191,532 @@ session.On(evt =>
 
 </details>
 
-> **Tip (Python / Go):** These SDKs use a single `Data` class/struct with all possible fields as optional/nullable. Only the fields listed in the tables below are populated for each event type — the rest will be `None` / `nil`.
+> **提示（Python / Go）：** 這些 SDK 使用單一 `Data` 類別/結構，所有可能欄位皆為可選/可為 null。只有下表列出的欄位會在各事件類型中填入，其餘為 `None` / `nil`。
 >
-> **Tip (.NET):** The .NET SDK uses separate, strongly-typed data classes per event (e.g., `AssistantMessageDeltaData`), so only the relevant fields exist on each type.
+> **提示（.NET）：** .NET SDK 針對每個事件使用獨立且強型別的資料類別（例如 `AssistantMessageDeltaData`），每個類型只會包含相關欄位。
 >
-> **Tip (TypeScript):** The TypeScript SDK uses a discriminated union — when you match on `event.type`, the `data` payload is automatically narrowed to the correct shape.
+> **提示（TypeScript）：** TypeScript SDK 使用可判別聯集—當你匹配 `event.type` 時，`data` 負載會自動收斂成正確結構。
 
 ---
 
-## Assistant Events
+## 助手事件
 
-These events track the agent's response lifecycle — from turn start through streaming chunks to the final message.
+這些事件追蹤代理程式回應生命週期—從回合開始、串流分段到最終訊息。
 
 ### `assistant.turn_start`
 
-Emitted when the agent begins processing a turn.
+當代理程式開始處理回合時發出。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `turnId` | `string` | ✅ | Turn identifier (typically a stringified turn number) |
-| `interactionId` | `string` | | CAPI interaction ID for telemetry correlation |
+| `turnId` | `string` | ✅ | 回合識別碼（通常是回合號碼字串） |
+| `interactionId` | `string` | | 用於遙測關聯的 CAPI 互動 ID |
 
 ### `assistant.intent`
 
-Ephemeral. Short description of what the agent is currently doing, updated as it works.
+暫時性。代理程式目前正在做什麼的簡短描述，會隨工作更新。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `intent` | `string` | ✅ | Human-readable intent (e.g., "Exploring codebase") |
+| `intent` | `string` | ✅ | 人類可讀的意圖（例如 "Exploring codebase"） |
 
 ### `assistant.reasoning`
 
-Complete extended thinking block from the model. Emitted after reasoning is finished.
+模型完整的延伸思考區塊。推理完成後發出。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `reasoningId` | `string` | ✅ | Unique identifier for this reasoning block |
-| `content` | `string` | ✅ | The complete extended thinking text |
+| `reasoningId` | `string` | ✅ | 此推理區塊的唯一識別碼 |
+| `content` | `string` | ✅ | 完整的延伸思考文字 |
 
 ### `assistant.reasoning_delta`
 
-Ephemeral. Incremental chunk of the model's extended thinking, streamed in real time.
+暫時性。模型延伸思考的增量片段，即時串流。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `reasoningId` | `string` | ✅ | Matches the corresponding `assistant.reasoning` event |
-| `deltaContent` | `string` | ✅ | Text chunk to append to reasoning content |
+| `reasoningId` | `string` | ✅ | 對應的 `assistant.reasoning` 事件 |
+| `deltaContent` | `string` | ✅ | 要附加到推理內容的文字片段 |
 
 ### `assistant.message`
 
-The assistant's complete response for this LLM call. May include tool invocation requests.
+此 LLM 呼叫的完整助手回應。可能包含工具呼叫請求。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `messageId` | `string` | ✅ | Unique identifier for this message |
-| `content` | `string` | ✅ | The assistant's text response |
-| `toolRequests` | `ToolRequest[]` | | Tool calls the assistant wants to make (see below) |
-| `reasoningOpaque` | `string` | | Encrypted extended thinking (Anthropic models); session-bound |
-| `reasoningText` | `string` | | Readable reasoning text from extended thinking |
-| `encryptedContent` | `string` | | Encrypted reasoning content (OpenAI models); session-bound |
-| `phase` | `string` | | Generation phase (e.g., `"thinking"` vs `"response"`) |
-| `outputTokens` | `number` | | Actual output token count from the API response |
-| `interactionId` | `string` | | CAPI interaction ID for telemetry |
-| `parentToolCallId` | `string` | | Set when this message originates from a sub-agent |
+| `messageId` | `string` | ✅ | 此訊息的唯一識別碼 |
+| `content` | `string` | ✅ | 助手的文字回應 |
+| `toolRequests` | `ToolRequest[]` | | 助手想要呼叫的工具（見下方） |
+| `reasoningOpaque` | `string` | | 加密的延伸思考（Anthropic 模型）；綁定工作階段 |
+| `reasoningText` | `string` | | 延伸思考的可讀文字 |
+| `encryptedContent` | `string` | | 加密的推理內容（OpenAI 模型）；綁定工作階段 |
+| `phase` | `string` | | 生成階段（例如 `"thinking"` 或 `"response"`） |
+| `outputTokens` | `number` | | API 回應的實際輸出權杖數 |
+| `interactionId` | `string` | | 用於遙測的 CAPI 互動 ID |
+| `parentToolCallId` | `string` | | 當此訊息源自子代理程式時會設定 |
 
-**`ToolRequest` fields:**
+**`ToolRequest` 欄位：**
 
-| Field | Type | Required | Description |
+| 欄位 | 型別 | 必填 | 說明 |
 |-------|------|----------|-------------|
-| `toolCallId` | `string` | ✅ | Unique ID for this tool call |
-| `name` | `string` | ✅ | Tool name (e.g., `"bash"`, `"edit"`, `"grep"`) |
-| `arguments` | `object` | | Parsed arguments for the tool |
-| `type` | `"function" \| "custom"` | | Call type; defaults to `"function"` when absent |
+| `toolCallId` | `string` | ✅ | 此工具呼叫的唯一 ID |
+| `name` | `string` | ✅ | 工具名稱（例如 `"bash"`、`"edit"`、`"grep"`） |
+| `arguments` | `object` | | 解析後的工具參數 |
+| `type` | `"function" \| "custom"` | | 呼叫類型；缺省時預設 `"function"` |
 
 ### `assistant.message_delta`
 
-Ephemeral. Incremental chunk of the assistant's text response, streamed in real time.
+暫時性。助手文字回應的增量片段，即時串流。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `messageId` | `string` | ✅ | Matches the corresponding `assistant.message` event |
-| `deltaContent` | `string` | ✅ | Text chunk to append to the message |
-| `parentToolCallId` | `string` | | Set when originating from a sub-agent |
+| `messageId` | `string` | ✅ | 對應的 `assistant.message` 事件 |
+| `deltaContent` | `string` | ✅ | 要附加到訊息的文字片段 |
+| `parentToolCallId` | `string` | | 當源自子代理程式時會設定 |
 
 ### `assistant.turn_end`
 
-Emitted when the agent finishes a turn (all tool executions complete, final response delivered).
+當代理程式完成回合（所有工具執行完成、最終回應已送出）時發出。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `turnId` | `string` | ✅ | Matches the corresponding `assistant.turn_start` event |
+| `turnId` | `string` | ✅ | 對應的 `assistant.turn_start` 事件 |
 
 ### `assistant.usage`
 
-Ephemeral. Token usage and cost information for an individual API call.
+暫時性。單次 API 呼叫的權杖使用與成本資訊。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `model` | `string` | ✅ | Model identifier (e.g., `"gpt-4.1"`) |
-| `inputTokens` | `number` | | Input tokens consumed |
-| `outputTokens` | `number` | | Output tokens produced |
-| `cacheReadTokens` | `number` | | Tokens read from prompt cache |
-| `cacheWriteTokens` | `number` | | Tokens written to prompt cache |
-| `cost` | `number` | | Model multiplier cost for billing |
-| `duration` | `number` | | API call duration in milliseconds |
-| `initiator` | `string` | | What triggered this call (e.g., `"sub-agent"`); absent for user-initiated |
-| `apiCallId` | `string` | | Completion ID from the provider (e.g., `chatcmpl-abc123`) |
-| `providerCallId` | `string` | | GitHub request tracing ID (`x-github-request-id`) |
-| `parentToolCallId` | `string` | | Set when usage originates from a sub-agent |
-| `quotaSnapshots` | `Record<string, QuotaSnapshot>` | | Per-quota resource usage, keyed by quota identifier |
-| `copilotUsage` | `CopilotUsage` | | Itemized token cost breakdown from the API |
+| `model` | `string` | ✅ | 模型識別碼（例如 `"gpt-4.1"`） |
+| `inputTokens` | `number` | | 輸入權杖數 |
+| `outputTokens` | `number` | | 輸出權杖數 |
+| `cacheReadTokens` | `number` | | 從提示快取讀取的權杖數 |
+| `cacheWriteTokens` | `number` | | 寫入提示快取的權杖數 |
+| `cost` | `number` | | 計費用模型倍率成本 |
+| `duration` | `number` | | API 呼叫時間（毫秒） |
+| `initiator` | `string` | | 觸發此呼叫的來源（例如 `"sub-agent"`）；使用者觸發時通常缺省 |
+| `apiCallId` | `string` | | 供應商的完成 ID（例如 `chatcmpl-abc123`） |
+| `providerCallId` | `string` | | GitHub 請求追蹤 ID（`x-github-request-id`） |
+| `parentToolCallId` | `string` | | 當使用量源自子代理程式時會設定 |
+| `quotaSnapshots` | `Record<string, QuotaSnapshot>` | | 各配額資源使用量，依配額識別碼索引 |
+| `copilotUsage` | `CopilotUsage` | | API 回傳的細項權杖成本拆分 |
 
 ### `assistant.streaming_delta`
 
-Ephemeral. Low-level network progress indicator — total bytes received from the streaming API response.
+暫時性。低階網路進度指標—已從串流 API 回應接收的總位元組數。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `totalResponseSizeBytes` | `number` | ✅ | Cumulative bytes received so far |
+| `totalResponseSizeBytes` | `number` | ✅ | 目前累積接收位元組數 |
 
 ---
 
-## Tool Execution Events
+## 工具執行事件
 
-These events track the full lifecycle of each tool invocation — from the model requesting a tool call through execution to completion.
+這些事件追蹤每次工具呼叫的完整生命週期—從模型請求工具呼叫、執行到完成。
 
 ### `tool.execution_start`
 
-Emitted when a tool begins executing.
+工具開始執行時發出。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `toolCallId` | `string` | ✅ | Unique identifier for this tool call |
-| `toolName` | `string` | ✅ | Name of the tool (e.g., `"bash"`, `"edit"`, `"grep"`) |
-| `arguments` | `object` | | Parsed arguments passed to the tool |
-| `mcpServerName` | `string` | | MCP server name, when the tool is provided by an MCP server |
-| `mcpToolName` | `string` | | Original tool name on the MCP server |
-| `parentToolCallId` | `string` | | Set when invoked by a sub-agent |
+| `toolCallId` | `string` | ✅ | 此工具呼叫的唯一識別碼 |
+| `toolName` | `string` | ✅ | 工具名稱（例如 `"bash"`、`"edit"`、`"grep"`） |
+| `arguments` | `object` | | 傳給工具的解析後參數 |
+| `mcpServerName` | `string` | | 工具由 MCP 伺服器提供時的 MCP 伺服器名稱 |
+| `mcpToolName` | `string` | | MCP 伺服器上的原始工具名稱 |
+| `parentToolCallId` | `string` | | 當由子代理程式呼叫時會設定 |
 
 ### `tool.execution_partial_result`
 
-Ephemeral. Incremental output from a running tool (e.g., streaming bash output).
+暫時性。正在執行的工具之增量輸出（例如串流的 bash 輸出）。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `toolCallId` | `string` | ✅ | Matches the corresponding `tool.execution_start` |
-| `partialOutput` | `string` | ✅ | Incremental output chunk |
+| `toolCallId` | `string` | ✅ | 對應的 `tool.execution_start` |
+| `partialOutput` | `string` | ✅ | 增量輸出片段 |
 
 ### `tool.execution_progress`
 
-Ephemeral. Human-readable progress status from a running tool (e.g., MCP server progress notifications).
+暫時性。執行中的工具所回報的可讀進度狀態（例如 MCP 伺服器進度通知）。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `toolCallId` | `string` | ✅ | Matches the corresponding `tool.execution_start` |
-| `progressMessage` | `string` | ✅ | Progress status message |
+| `toolCallId` | `string` | ✅ | 對應的 `tool.execution_start` |
+| `progressMessage` | `string` | ✅ | 進度狀態訊息 |
 
 ### `tool.execution_complete`
 
-Emitted when a tool finishes executing — successfully or with an error.
+工具執行完成時發出—成功或失敗。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `toolCallId` | `string` | ✅ | Matches the corresponding `tool.execution_start` |
-| `success` | `boolean` | ✅ | Whether execution succeeded |
-| `model` | `string` | | Model that generated this tool call |
-| `interactionId` | `string` | | CAPI interaction ID |
-| `isUserRequested` | `boolean` | | `true` when the user explicitly requested this tool call |
-| `result` | `Result` | | Present on success (see below) |
-| `error` | `{ message, code? }` | | Present on failure |
-| `toolTelemetry` | `object` | | Tool-specific telemetry (e.g., CodeQL check counts) |
-| `parentToolCallId` | `string` | | Set when invoked by a sub-agent |
+| `toolCallId` | `string` | ✅ | 對應的 `tool.execution_start` |
+| `success` | `boolean` | ✅ | 執行是否成功 |
+| `model` | `string` | | 生成此工具呼叫的模型 |
+| `interactionId` | `string` | | CAPI 互動 ID |
+| `isUserRequested` | `boolean` | | 使用者明確要求此工具呼叫時為 `true` |
+| `result` | `Result` | | 成功時包含（見下方） |
+| `error` | `{ message, code? }` | | 失敗時包含 |
+| `toolTelemetry` | `object` | | 工具專屬遙測（例如 CodeQL 檢查數量） |
+| `parentToolCallId` | `string` | | 當由子代理程式呼叫時會設定 |
 
-**`Result` fields:**
+**`Result` 欄位：**
 
-| Field | Type | Required | Description |
+| 欄位 | 型別 | 必填 | 說明 |
 |-------|------|----------|-------------|
-| `content` | `string` | ✅ | Concise result sent to the LLM (may be truncated for token efficiency) |
-| `detailedContent` | `string` | | Full result for display, preserving complete content like diffs |
-| `contents` | `ContentBlock[]` | | Structured content blocks (text, terminal, image, audio, resource) |
+| `content` | `string` | ✅ | 傳給 LLM 的精簡結果（可能為節省權杖而截斷） |
+| `detailedContent` | `string` | | 供顯示的完整結果，保留完整內容如 diff |
+| `contents` | `ContentBlock[]` | | 結構化內容區塊（文字、終端、影像、音訊、資源） |
 
 ### `tool.user_requested`
 
-Emitted when the user explicitly requests a tool invocation (rather than the model choosing to call one).
+使用者明確要求工具呼叫（而非模型自行選擇）時發出。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `toolCallId` | `string` | ✅ | Unique identifier for this tool call |
-| `toolName` | `string` | ✅ | Name of the tool the user wants to invoke |
-| `arguments` | `object` | | Arguments for the invocation |
+| `toolCallId` | `string` | ✅ | 此工具呼叫的唯一識別碼 |
+| `toolName` | `string` | ✅ | 使用者想要呼叫的工具名稱 |
+| `arguments` | `object` | | 呼叫參數 |
 
 ---
 
-## Session Lifecycle Events
+## 工作階段生命週期事件
 
 ### `session.idle`
 
-Ephemeral. The agent has finished all processing and is ready for the next message. This is the signal that a turn is fully complete.
+暫時性。代理程式已完成所有處理並準備接收下一則訊息。這是回合完整結束的訊號。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `backgroundTasks` | `BackgroundTasks` | | Background agents/shells still running when the agent became idle |
+| `backgroundTasks` | `BackgroundTasks` | | 代理程式轉為閒置時仍在執行的背景代理/殼層 |
 
 ### `session.error`
 
-An error occurred during session processing.
+工作階段處理時發生錯誤。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `errorType` | `string` | ✅ | Error category (e.g., `"authentication"`, `"quota"`, `"rate_limit"`) |
-| `message` | `string` | ✅ | Human-readable error message |
-| `stack` | `string` | | Error stack trace |
-| `statusCode` | `number` | | HTTP status code from the upstream request |
-| `providerCallId` | `string` | | GitHub request tracing ID for server-side log correlation |
+| `errorType` | `string` | ✅ | 錯誤類別（例如 `"authentication"`、`"quota"`、`"rate_limit"`） |
+| `message` | `string` | ✅ | 人類可讀的錯誤訊息 |
+| `stack` | `string` | | 錯誤堆疊追蹤 |
+| `statusCode` | `number` | | 上游請求的 HTTP 狀態碼 |
+| `providerCallId` | `string` | | 供伺服器端記錄關聯的 GitHub 請求追蹤 ID |
 
 ### `session.compaction_start`
 
-Context window compaction has begun. **Data payload is empty (`{}`)**.
+開始進行脈絡壓縮。**資料負載為空（`{}`）**。
 
 ### `session.compaction_complete`
 
-Context window compaction finished.
+脈絡壓縮完成。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `success` | `boolean` | ✅ | Whether compaction succeeded |
-| `error` | `string` | | Error message if compaction failed |
-| `preCompactionTokens` | `number` | | Tokens before compaction |
-| `postCompactionTokens` | `number` | | Tokens after compaction |
-| `preCompactionMessagesLength` | `number` | | Message count before compaction |
-| `messagesRemoved` | `number` | | Messages removed |
-| `tokensRemoved` | `number` | | Tokens removed |
-| `summaryContent` | `string` | | LLM-generated summary of compacted history |
-| `checkpointNumber` | `number` | | Checkpoint snapshot number created for recovery |
-| `checkpointPath` | `string` | | File path where the checkpoint was stored |
-| `compactionTokensUsed` | `{ input, output, cachedInput }` | | Token usage for the compaction LLM call |
-| `requestId` | `string` | | GitHub request tracing ID for the compaction call |
+| `success` | `boolean` | ✅ | 壓縮是否成功 |
+| `error` | `string` | | 壓縮失敗時的錯誤訊息 |
+| `preCompactionTokens` | `number` | | 壓縮前權杖數 |
+| `postCompactionTokens` | `number` | | 壓縮後權杖數 |
+| `preCompactionMessagesLength` | `number` | | 壓縮前訊息數 |
+| `messagesRemoved` | `number` | | 移除的訊息數 |
+| `tokensRemoved` | `number` | | 移除的權杖數 |
+| `summaryContent` | `string` | | LLM 產生的壓縮摘要 |
+| `checkpointNumber` | `number` | | 為恢復建立的檢查點序號 |
+| `checkpointPath` | `string` | | 檢查點儲存路徑 |
+| `compactionTokensUsed` | `{ input, output, cachedInput }` | | 壓縮 LLM 呼叫的權杖使用量 |
+| `requestId` | `string` | | 壓縮呼叫的 GitHub 請求追蹤 ID |
 
 ### `session.title_changed`
 
-Ephemeral. The session's auto-generated title was updated.
+暫時性。工作階段自動產生的標題已更新。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `title` | `string` | ✅ | New session title |
+| `title` | `string` | ✅ | 新的工作階段標題 |
 
 ### `session.context_changed`
 
-The session's working directory or repository context changed.
+工作階段工作目錄或儲存庫脈絡變更。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `cwd` | `string` | ✅ | Current working directory |
-| `gitRoot` | `string` | | Git repository root |
-| `repository` | `string` | | Repository in `"owner/name"` format |
-| `branch` | `string` | | Current git branch |
+| `cwd` | `string` | ✅ | 目前工作目錄 |
+| `gitRoot` | `string` | | Git 儲存庫根目錄 |
+| `repository` | `string` | | 儲存庫（`"owner/name"` 格式） |
+| `branch` | `string` | | 目前 Git 分支 |
 
 ### `session.usage_info`
 
-Ephemeral. Context window utilization snapshot.
+暫時性。脈絡視窗使用量快照。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `tokenLimit` | `number` | ✅ | Maximum tokens for the model's context window |
-| `currentTokens` | `number` | ✅ | Current tokens in the context window |
-| `messagesLength` | `number` | ✅ | Current message count in the conversation |
+| `tokenLimit` | `number` | ✅ | 模型脈絡視窗最大權杖數 |
+| `currentTokens` | `number` | ✅ | 目前脈絡視窗內權杖數 |
+| `messagesLength` | `number` | ✅ | 目前對話訊息數 |
 
 ### `session.task_complete`
 
-The agent has completed its assigned task.
+代理程式已完成指派任務。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `summary` | `string` | | Summary of the completed task |
+| `summary` | `string` | | 完成任務摘要 |
 
 ### `session.shutdown`
 
-The session has ended.
+工作階段已結束。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `shutdownType` | `"routine" \| "error"` | ✅ | Normal shutdown or crash |
-| `errorReason` | `string` | | Error description when `shutdownType` is `"error"` |
-| `totalPremiumRequests` | `number` | ✅ | Total premium API requests used |
-| `totalApiDurationMs` | `number` | ✅ | Cumulative API call time in milliseconds |
-| `sessionStartTime` | `number` | ✅ | Unix timestamp (ms) when the session started |
-| `codeChanges` | `{ linesAdded, linesRemoved, filesModified }` | ✅ | Aggregate code change metrics |
-| `modelMetrics` | `Record<string, ModelMetric>` | ✅ | Per-model usage breakdown |
-| `currentModel` | `string` | | Model selected at shutdown time |
+| `shutdownType` | `"routine" \| "error"` | ✅ | 正常關閉或當機 |
+| `errorReason` | `string` | | `shutdownType` 為 `"error"` 時的錯誤描述 |
+| `totalPremiumRequests` | `number` | ✅ | 使用的進階 API 請求總數 |
+| `totalApiDurationMs` | `number` | ✅ | API 呼叫累計時間（毫秒） |
+| `sessionStartTime` | `number` | ✅ | 工作階段開始時間 Unix timestamp（毫秒） |
+| `codeChanges` | `{ linesAdded, linesRemoved, filesModified }` | ✅ | 程式碼變更彙總指標 |
+| `modelMetrics` | `Record<string, ModelMetric>` | ✅ | 各模型使用量拆分 |
+| `currentModel` | `string` | | 結束時所選模型 |
 
 ---
 
-## Permission & User Input Events
+## 權限與使用者輸入事件
 
-These events are emitted when the agent needs approval or input from the user before continuing.
+當代理程式需要使用者核准或輸入才能繼續時，會發出這些事件。
 
 ### `permission.requested`
 
-Ephemeral. The agent needs permission to perform an action (run a command, write a file, etc.).
+暫時性。代理程式需要權限以執行操作（執行指令、寫檔案等）。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `requestId` | `string` | ✅ | Use this to respond via `session.respondToPermission()` |
-| `permissionRequest` | `PermissionRequest` | ✅ | Details of the permission being requested |
+| `requestId` | `string` | ✅ | 用於 `session.respondToPermission()` 回應 |
+| `permissionRequest` | `PermissionRequest` | ✅ | 權限請求細節 |
 
-The `permissionRequest` is a discriminated union on `kind`:
+`permissionRequest` 是以 `kind` 為辨識的可判別聯集：
 
-| `kind` | Key Fields | Description |
+| `kind` | 關鍵欄位 | 說明 |
 |--------|------------|-------------|
-| `"shell"` | `fullCommandText`, `intention`, `commands[]`, `possiblePaths[]` | Execute a shell command |
-| `"write"` | `fileName`, `diff`, `intention`, `newFileContents?` | Write/modify a file |
-| `"read"` | `path`, `intention` | Read a file or directory |
-| `"mcp"` | `serverName`, `toolName`, `toolTitle`, `args?`, `readOnly` | Call an MCP tool |
-| `"url"` | `url`, `intention` | Fetch a URL |
-| `"memory"` | `subject`, `fact`, `citations` | Store a memory |
-| `"custom-tool"` | `toolName`, `toolDescription`, `args?` | Call a custom tool |
+| `"shell"` | `fullCommandText`, `intention`, `commands[]`, `possiblePaths[]` | 執行 shell 指令 |
+| `"write"` | `fileName`, `diff`, `intention`, `newFileContents?` | 寫入/修改檔案 |
+| `"read"` | `path`, `intention` | 讀取檔案或目錄 |
+| `"mcp"` | `serverName`, `toolName`, `toolTitle`, `args?`, `readOnly` | 呼叫 MCP 工具 |
+| `"url"` | `url`, `intention` | 取得 URL |
+| `"memory"` | `subject`, `fact`, `citations` | 儲存記憶 |
+| `"custom-tool"` | `toolName`, `toolDescription`, `args?` | 呼叫自訂工具 |
 
-All `kind` variants also include an optional `toolCallId` linking back to the tool call that triggered the request.
+所有 `kind` 變體也包含可選的 `toolCallId`，可連回觸發此請求的工具呼叫。
 
 ### `permission.completed`
 
-Ephemeral. A permission request was resolved.
+暫時性。權限請求已被處理。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `requestId` | `string` | ✅ | Matches the corresponding `permission.requested` |
-| `result.kind` | `string` | ✅ | One of: `"approved"`, `"denied-by-rules"`, `"denied-interactively-by-user"`, `"denied-no-approval-rule-and-could-not-request-from-user"`, `"denied-by-content-exclusion-policy"` |
+| `requestId` | `string` | ✅ | 對應的 `permission.requested` |
+| `result.kind` | `string` | ✅ | 其中之一：`"approved"`、`"denied-by-rules"`、`"denied-interactively-by-user"`、`"denied-no-approval-rule-and-could-not-request-from-user"`、`"denied-by-content-exclusion-policy"` |
 
 ### `user_input.requested`
 
-Ephemeral. The agent is asking the user a question.
+暫時性。代理程式向使用者提問。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `requestId` | `string` | ✅ | Use this to respond via `session.respondToUserInput()` |
-| `question` | `string` | ✅ | The question to present to the user |
-| `choices` | `string[]` | | Predefined choices for the user |
-| `allowFreeform` | `boolean` | | Whether free-form text input is allowed |
+| `requestId` | `string` | ✅ | 用於 `session.respondToUserInput()` 回應 |
+| `question` | `string` | ✅ | 要呈現給使用者的問題 |
+| `choices` | `string[]` | | 使用者的預設選項 |
+| `allowFreeform` | `boolean` | | 是否允許自由輸入文字 |
 
 ### `user_input.completed`
 
-Ephemeral. A user input request was resolved.
+暫時性。使用者輸入請求已被處理。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `requestId` | `string` | ✅ | Matches the corresponding `user_input.requested` |
+| `requestId` | `string` | ✅ | 對應的 `user_input.requested` |
 
 ### `elicitation.requested`
 
-Ephemeral. The agent needs structured form input from the user (MCP elicitation protocol).
+暫時性。代理程式需要使用者填寫結構化表單（MCP elicitation 協定）。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `requestId` | `string` | ✅ | Use this to respond via `session.respondToElicitation()` |
-| `message` | `string` | ✅ | Description of what information is needed |
-| `mode` | `"form"` | | Elicitation mode (currently only `"form"`) |
-| `requestedSchema` | `{ type: "object", properties, required? }` | ✅ | JSON Schema describing the form fields |
+| `requestId` | `string` | ✅ | 用於 `session.respondToElicitation()` 回應 |
+| `message` | `string` | ✅ | 所需資訊的描述 |
+| `mode` | `"form"` | | Elicitation 模式（目前僅 `"form"`） |
+| `requestedSchema` | `{ type: "object", properties, required? }` | ✅ | 描述表單欄位的 JSON Schema |
 
 ### `elicitation.completed`
 
-Ephemeral. An elicitation request was resolved.
+暫時性。Elicitation 請求已被處理。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `requestId` | `string` | ✅ | Matches the corresponding `elicitation.requested` |
+| `requestId` | `string` | ✅ | 對應的 `elicitation.requested` |
 
 ---
 
-## Sub-Agent & Skill Events
+## 子代理程式與技能事件
 
 ### `subagent.started`
 
-A custom agent was invoked as a sub-agent.
+自訂代理程式被呼叫為子代理程式。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `toolCallId` | `string` | ✅ | Parent tool call that spawned this sub-agent |
-| `agentName` | `string` | ✅ | Internal name of the sub-agent |
-| `agentDisplayName` | `string` | ✅ | Human-readable display name |
-| `agentDescription` | `string` | ✅ | Description of what the sub-agent does |
+| `toolCallId` | `string` | ✅ | 產生此子代理程式的父工具呼叫 |
+| `agentName` | `string` | ✅ | 子代理程式內部名稱 |
+| `agentDisplayName` | `string` | ✅ | 顯示名稱 |
+| `agentDescription` | `string` | ✅ | 子代理程式用途描述 |
 
 ### `subagent.completed`
 
-A sub-agent finished successfully.
+子代理程式成功完成。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `toolCallId` | `string` | ✅ | Matches the corresponding `subagent.started` |
-| `agentName` | `string` | ✅ | Internal name |
-| `agentDisplayName` | `string` | ✅ | Display name |
+| `toolCallId` | `string` | ✅ | 對應的 `subagent.started` |
+| `agentName` | `string` | ✅ | 內部名稱 |
+| `agentDisplayName` | `string` | ✅ | 顯示名稱 |
 
 ### `subagent.failed`
 
-A sub-agent encountered an error.
+子代理程式發生錯誤。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `toolCallId` | `string` | ✅ | Matches the corresponding `subagent.started` |
-| `agentName` | `string` | ✅ | Internal name |
-| `agentDisplayName` | `string` | ✅ | Display name |
-| `error` | `string` | ✅ | Error message |
+| `toolCallId` | `string` | ✅ | 對應的 `subagent.started` |
+| `agentName` | `string` | ✅ | 內部名稱 |
+| `agentDisplayName` | `string` | ✅ | 顯示名稱 |
+| `error` | `string` | ✅ | 錯誤訊息 |
 
 ### `subagent.selected`
 
-A custom agent was selected (inferred) to handle the current request.
+自訂代理程式被選擇（推斷）來處理目前請求。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `agentName` | `string` | ✅ | Internal name of the selected agent |
-| `agentDisplayName` | `string` | ✅ | Display name |
-| `tools` | `string[] \| null` | ✅ | Tool names available to this agent; `null` for all tools |
+| `agentName` | `string` | ✅ | 被選擇代理程式的內部名稱 |
+| `agentDisplayName` | `string` | ✅ | 顯示名稱 |
+| `tools` | `string[] \| null` | ✅ | 可用工具名稱；`null` 表示全部工具 |
 
 ### `subagent.deselected`
 
-A custom agent was deselected, returning to the default agent. **Data payload is empty (`{}`)**.
+自訂代理程式被取消選擇，返回預設代理程式。**資料負載為空（`{}`）**。
 
 ### `skill.invoked`
 
-A skill was activated for the current conversation.
+當前對話啟用了技能。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `name` | `string` | ✅ | Skill name |
-| `path` | `string` | ✅ | File path to the SKILL.md definition |
-| `content` | `string` | ✅ | Full skill content injected into the conversation |
-| `allowedTools` | `string[]` | | Tools auto-approved while this skill is active |
-| `pluginName` | `string` | | Plugin the skill originated from |
-| `pluginVersion` | `string` | | Plugin version |
+| `name` | `string` | ✅ | 技能名稱 |
+| `path` | `string` | ✅ | SKILL.md 定義檔路徑 |
+| `content` | `string` | ✅ | 注入對話的完整技能內容 |
+| `allowedTools` | `string[]` | | 技能生效期間自動核准的工具 |
+| `pluginName` | `string` | | 來源外掛名稱 |
+| `pluginVersion` | `string` | | 外掛版本 |
 
 ---
 
-## Other Events
+## 其他事件
 
 ### `abort`
 
-The current turn was aborted.
+當前回合被中止。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `reason` | `string` | ✅ | Why the turn was aborted (e.g., `"user initiated"`) |
+| `reason` | `string` | ✅ | 中止原因（例如 `"user initiated"`） |
 
 ### `user.message`
 
-The user sent a message. Recorded for the session timeline.
+使用者送出訊息。會記錄於工作階段時間軸。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `content` | `string` | ✅ | The user's message text |
-| `transformedContent` | `string` | | Transformed version after preprocessing |
-| `attachments` | `Attachment[]` | | File, directory, selection, or GitHub reference attachments |
-| `source` | `string` | | Message source identifier |
-| `agentMode` | `string` | | Agent mode: `"interactive"`, `"plan"`, `"autopilot"`, or `"shell"` |
-| `interactionId` | `string` | | CAPI interaction ID |
+| `content` | `string` | ✅ | 使用者訊息文字 |
+| `transformedContent` | `string` | | 預處理後的轉換內容 |
+| `attachments` | `Attachment[]` | | 檔案、目錄、選取區或 GitHub 參考附件 |
+| `source` | `string` | | 訊息來源識別碼 |
+| `agentMode` | `string` | | 代理模式：`"interactive"`、`"plan"`、`"autopilot"` 或 `"shell"` |
+| `interactionId` | `string` | | CAPI 互動 ID |
 
 ### `system.message`
 
-A system or developer prompt was injected into the conversation.
+系統或開發者提示被注入對話。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `content` | `string` | ✅ | The prompt text |
-| `role` | `"system" \| "developer"` | ✅ | Message role |
-| `name` | `string` | | Source identifier |
-| `metadata` | `{ promptVersion?, variables? }` | | Prompt template metadata |
+| `content` | `string` | ✅ | 提示文字 |
+| `role` | `"system" \| "developer"` | ✅ | 訊息角色 |
+| `name` | `string` | | 來源識別碼 |
+| `metadata` | `{ promptVersion?, variables? }` | | 提示模板中繼資料 |
 
 ### `external_tool.requested`
 
-Ephemeral. The agent wants to invoke an external tool (one provided by the SDK consumer).
+暫時性。代理程式想呼叫外部工具（由 SDK 使用者提供）。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `requestId` | `string` | ✅ | Use this to respond via `session.respondToExternalTool()` |
-| `sessionId` | `string` | ✅ | Session this request belongs to |
-| `toolCallId` | `string` | ✅ | Tool call ID for this invocation |
-| `toolName` | `string` | ✅ | Name of the external tool |
-| `arguments` | `object` | | Arguments for the tool |
+| `requestId` | `string` | ✅ | 用於 `session.respondToExternalTool()` 回應 |
+| `sessionId` | `string` | ✅ | 此請求所屬工作階段 |
+| `toolCallId` | `string` | ✅ | 此呼叫的工具呼叫 ID |
+| `toolName` | `string` | ✅ | 外部工具名稱 |
+| `arguments` | `object` | | 工具參數 |
 
 ### `external_tool.completed`
 
-Ephemeral. An external tool request was resolved.
+暫時性。外部工具請求已處理完成。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `requestId` | `string` | ✅ | Matches the corresponding `external_tool.requested` |
+| `requestId` | `string` | ✅ | 對應的 `external_tool.requested` |
 
 ### `exit_plan_mode.requested`
 
-Ephemeral. The agent has created a plan and wants to exit plan mode.
+暫時性。代理程式已建立計畫並希望退出計畫模式。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `requestId` | `string` | ✅ | Use this to respond via `session.respondToExitPlanMode()` |
-| `summary` | `string` | ✅ | Summary of the plan |
-| `planContent` | `string` | ✅ | Full plan file content |
-| `actions` | `string[]` | ✅ | Available user actions (e.g., approve, edit, reject) |
-| `recommendedAction` | `string` | ✅ | Suggested action |
+| `requestId` | `string` | ✅ | 用於 `session.respondToExitPlanMode()` 回應 |
+| `summary` | `string` | ✅ | 計畫摘要 |
+| `planContent` | `string` | ✅ | 完整計畫檔案內容 |
+| `actions` | `string[]` | ✅ | 可用的使用者動作（例如核准、編輯、拒絕） |
+| `recommendedAction` | `string` | ✅ | 建議動作 |
 
 ### `exit_plan_mode.completed`
 
-Ephemeral. An exit plan mode request was resolved.
+暫時性。退出計畫模式的請求已處理完成。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `requestId` | `string` | ✅ | Matches the corresponding `exit_plan_mode.requested` |
+| `requestId` | `string` | ✅ | 對應的 `exit_plan_mode.requested` |
 
 ### `command.queued`
 
-Ephemeral. A slash command was queued for execution.
+暫時性。斜線指令已排入佇列執行。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `requestId` | `string` | ✅ | Use this to respond via `session.respondToQueuedCommand()` |
-| `command` | `string` | ✅ | The slash command text (e.g., `/help`, `/clear`) |
+| `requestId` | `string` | ✅ | 用於 `session.respondToQueuedCommand()` 回應 |
+| `command` | `string` | ✅ | 斜線指令文字（例如 `/help`、`/clear`） |
 
 ### `command.completed`
 
-Ephemeral. A queued command was resolved.
+暫時性。佇列指令已處理完成。
 
-| Data Field | Type | Required | Description |
+| 資料欄位 | 型別 | 必填 | 說明 |
 |------------|------|----------|-------------|
-| `requestId` | `string` | ✅ | Matches the corresponding `command.queued` |
+| `requestId` | `string` | ✅ | 對應的 `command.queued` |
 
 ---
 
-## Quick Reference: Agentic Turn Flow
+## 快速參考：代理回合流程
 
-A typical agentic turn emits events in this order:
+典型的代理回合會依序發出以下事件：
 
 ```
 assistant.turn_start          → Turn begins
@@ -741,9 +741,9 @@ assistant.turn_end            → Turn complete
 session.idle                  → Ready for next message (ephemeral)
 ```
 
-## All Event Types at a Glance
+## 事件類型一覽
 
-| Event Type | Ephemeral | Category | Key Data Fields |
+| 事件類型 | 暫時性 | 類別 | 主要資料欄位 |
 |------------|-----------|----------|-----------------|
 | `assistant.turn_start` | | Assistant | `turnId`, `interactionId?` |
 | `assistant.intent` | ✅ | Assistant | `intent` |

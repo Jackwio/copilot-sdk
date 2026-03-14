@@ -1,20 +1,20 @@
-# Custom Skills
+# 自訂技能
 
-Skills are reusable prompt modules that extend Copilot's capabilities. Load skills from directories to give Copilot specialized abilities for specific domains or workflows.
+技能是可重用的提示模組，用來擴充 Copilot 能力。從目錄載入技能，讓 Copilot 在特定領域或工作流程具備專門能力。
 
-## Overview
+## 概覽
 
-A skill is a named directory containing a `SKILL.md` file — a markdown document that provides instructions to Copilot. When loaded, the skill's content is injected into the session context.
+技能是一個具名目錄，內含 `SKILL.md` 檔案—提供 Copilot 指示的 Markdown 文件。載入後，技能內容會被注入工作階段脈絡。
 
-Skills allow you to:
-- Package domain expertise into reusable modules
-- Share specialized behaviors across projects
-- Organize complex agent configurations
-- Enable/disable capabilities per session
+技能讓你能夠：
+- 將領域專長封裝為可重用模組
+- 在不同專案間共享專門行為
+- 組織複雜的代理程式設定
+- 依工作階段啟用/停用能力
 
-## Loading Skills
+## 載入技能
 
-Specify directories containing skills when creating a session:
+建立工作階段時指定包含技能的目錄：
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -140,9 +140,9 @@ await session.SendAndWaitAsync(new MessageOptions
 
 </details>
 
-## Disabling Skills
+## 停用技能
 
-Disable specific skills while keeping others active:
+保留其他技能啟用的同時，停用特定技能：
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -240,9 +240,9 @@ var session = await client.CreateSessionAsync(new SessionConfig
 
 </details>
 
-## Skill Directory Structure
+## 技能目錄結構
 
-Each skill is a named subdirectory containing a `SKILL.md` file:
+每個技能是含 `SKILL.md` 檔案的具名子目錄：
 
 ```
 skills/
@@ -252,11 +252,11 @@ skills/
     └── SKILL.md
 ```
 
-The `skillDirectories` option points to the parent directory (e.g., `./skills`). The CLI discovers all `SKILL.md` files in immediate subdirectories.
+`skillDirectories` 選項指向父目錄（例如 `./skills`）。CLI 會在第一層子目錄中尋找 `SKILL.md`。
 
-### SKILL.md Format
+### SKILL.md 格式
 
-A `SKILL.md` file is a markdown document with optional YAML frontmatter:
+`SKILL.md` 是帶有可選 YAML frontmatter 的 Markdown 文件：
 
 ```markdown
 ---
@@ -276,44 +276,44 @@ When reviewing code, always check for:
 Provide specific line-number references and suggested fixes.
 ```
 
-The frontmatter fields:
-- **`name`** — The skill's identifier (used with `disabledSkills` to selectively disable it). If omitted, the directory name is used.
-- **`description`** — A short description of what the skill does.
+frontmatter 欄位：
+- **`name`** — 技能識別碼（用於 `disabledSkills` 選擇性停用）。若省略，使用目錄名稱。
+- **`description`** — 技能簡短描述。
 
-The markdown body contains the instructions that are injected into the session context when the skill is loaded.
+Markdown 內容會在技能載入時被注入工作階段脈絡。
 
-## Configuration Options
+## 設定選項
 
-### SessionConfig Skill Fields
+### SessionConfig 技能欄位
 
-| Language | Field | Type | Description |
+| 語言 | 欄位 | 型別 | 說明 |
 |----------|-------|------|-------------|
-| Node.js | `skillDirectories` | `string[]` | Directories to load skills from |
-| Node.js | `disabledSkills` | `string[]` | Skills to disable |
-| Python | `skill_directories` | `list[str]` | Directories to load skills from |
-| Python | `disabled_skills` | `list[str]` | Skills to disable |
-| Go | `SkillDirectories` | `[]string` | Directories to load skills from |
-| Go | `DisabledSkills` | `[]string` | Skills to disable |
-| .NET | `SkillDirectories` | `List<string>` | Directories to load skills from |
-| .NET | `DisabledSkills` | `List<string>` | Skills to disable |
+| Node.js | `skillDirectories` | `string[]` | 載入技能的目錄 |
+| Node.js | `disabledSkills` | `string[]` | 停用的技能 |
+| Python | `skill_directories` | `list[str]` | 載入技能的目錄 |
+| Python | `disabled_skills` | `list[str]` | 停用的技能 |
+| Go | `SkillDirectories` | `[]string` | 載入技能的目錄 |
+| Go | `DisabledSkills` | `[]string` | 停用的技能 |
+| .NET | `SkillDirectories` | `List<string>` | 載入技能的目錄 |
+| .NET | `DisabledSkills` | `List<string>` | 停用的技能 |
 
-## Best Practices
+## 最佳實務
 
-1. **Organize by domain** - Group related skills together (e.g., `skills/security/`, `skills/testing/`)
+1. **依領域組織** - 將相關技能分組（例如 `skills/security/`、`skills/testing/`）
 
-2. **Use frontmatter** - Include `name` and `description` in YAML frontmatter for clarity
+2. **使用 frontmatter** - 在 YAML frontmatter 中加入 `name` 與 `description` 以便辨識
 
-3. **Document dependencies** - Note any tools or MCP servers a skill requires
+3. **記錄相依性** - 註明技能需要的工具或 MCP 伺服器
 
-4. **Test skills in isolation** - Verify skills work before combining them
+4. **獨立測試技能** - 在合併前先驗證技能可運作
 
-5. **Use relative paths** - Keep skills portable across environments
+5. **使用相對路徑** - 讓技能在不同環境可攜
 
-## Combining with Other Features
+## 與其他功能搭配
 
-### Skills + Custom Agents
+### 技能 + 自訂代理程式
 
-Skills work alongside custom agents:
+技能可與自訂代理程式並用：
 
 ```typescript
 const session = await client.createSession({
@@ -327,9 +327,9 @@ const session = await client.createSession({
 });
 ```
 
-### Skills + MCP Servers
+### 技能 + MCP 伺服器
 
-Skills can complement MCP server capabilities:
+技能可補強 MCP 伺服器能力：
 
 ```typescript
 const session = await client.createSession({
@@ -346,23 +346,23 @@ const session = await client.createSession({
 });
 ```
 
-## Troubleshooting
+## 疑難排解
 
-### Skills Not Loading
+### 技能未載入
 
-1. **Check path exists** - Verify the skill directory path is correct and contains subdirectories with `SKILL.md` files
-2. **Check permissions** - Ensure the SDK can read the directory
-3. **Check SKILL.md format** - Verify the markdown is well-formed and any YAML frontmatter uses valid syntax
-4. **Enable debug logging** - Set `logLevel: "debug"` to see skill loading logs
+1. **檢查路徑是否存在** - 確認技能目錄路徑正確，且子目錄包含 `SKILL.md`
+2. **檢查權限** - 確保 SDK 可讀取目錄
+3. **檢查 SKILL.md 格式** - 確認 Markdown 格式正確且 YAML frontmatter 語法有效
+4. **啟用除錯記錄** - 設定 `logLevel: "debug"` 以查看技能載入記錄
 
-### Skill Conflicts
+### 技能衝突
 
-If multiple skills provide conflicting instructions:
-- Use `disabledSkills` to exclude conflicting skills
-- Reorganize skill directories to avoid overlaps
+若多個技能提供相互衝突的指示：
+- 使用 `disabledSkills` 排除衝突技能
+- 重新組織技能目錄以避免重疊
 
-## See Also
+## 另請參考
 
-- [Custom Agents](../getting-started.md#create-custom-agents) - Define specialized AI personas
-- [Custom Tools](../getting-started.md#step-4-add-a-custom-tool) - Build your own tools
-- [MCP Servers](./mcp.md) - Connect external tool providers
+- [自訂代理程式](../getting-started.md#create-custom-agents) - 定義專門 AI 角色
+- [自訂工具](../getting-started.md#step-4-add-a-custom-tool) - 建立你的工具
+- [MCP 伺服器](./mcp.md) - 連線外部工具供應商

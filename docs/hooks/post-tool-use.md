@@ -1,13 +1,13 @@
-# Post-Tool Use Hook
+# 工具使用後鉤子
 
-The `onPostToolUse` hook is called **after** a tool executes. Use it to:
+當工具執行 **之後**，會呼叫 `onPostToolUse` 鉤子。可用於：
 
-- Transform or filter tool results
-- Log tool execution for auditing
-- Add context based on results
-- Suppress results from the conversation
+- 轉換或過濾工具結果
+- 記錄工具執行以供稽核
+- 依結果補充脈絡
+- 從對話中隱藏結果
 
-## Hook Signature
+## 鉤子簽章
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -99,29 +99,29 @@ public delegate Task<PostToolUseHookOutput?> PostToolUseHandler(
 
 </details>
 
-## Input
+## 輸入
 
-| Field | Type | Description |
+| 欄位 | 型別 | 說明 |
 |-------|------|-------------|
-| `timestamp` | number | Unix timestamp when the hook was triggered |
-| `cwd` | string | Current working directory |
-| `toolName` | string | Name of the tool that was called |
-| `toolArgs` | object | Arguments that were passed to the tool |
-| `toolResult` | object | Result returned by the tool |
+| `timestamp` | number | 鉤子觸發時的 Unix 時間戳 |
+| `cwd` | string | 目前工作目錄 |
+| `toolName` | string | 被呼叫的工具名稱 |
+| `toolArgs` | object | 傳給工具的參數 |
+| `toolResult` | object | 工具回傳的結果 |
 
-## Output
+## 輸出
 
-Return `null` or `undefined` to pass through the result unchanged. Otherwise, return an object with any of these fields:
+回傳 `null` 或 `undefined` 會原樣通過結果。否則回傳包含下列任一欄位的物件：
 
-| Field | Type | Description |
+| 欄位 | 型別 | 說明 |
 |-------|------|-------------|
-| `modifiedResult` | object | Modified result to use instead of original |
-| `additionalContext` | string | Extra context injected into the conversation |
-| `suppressOutput` | boolean | If true, result won't appear in conversation |
+| `modifiedResult` | object | 用來取代原本結果的修改後結果 |
+| `additionalContext` | string | 注入對話的額外脈絡 |
+| `suppressOutput` | boolean | 若為 true，結果不會出現在對話中 |
 
-## Examples
+## 範例
 
-### Log All Tool Results
+### 記錄所有工具結果
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -250,7 +250,7 @@ var session = await client.CreateSessionAsync(new SessionConfig
 
 </details>
 
-### Redact Sensitive Data
+### 遮蔽敏感資料
 
 ```typescript
 const SENSITIVE_PATTERNS = [
@@ -278,7 +278,7 @@ const session = await client.createSession({
 });
 ```
 
-### Truncate Large Results
+### 截斷過大結果
 
 ```typescript
 const MAX_RESULT_LENGTH = 10000;
@@ -304,7 +304,7 @@ const session = await client.createSession({
 });
 ```
 
-### Add Context Based on Results
+### 依結果加入脈絡
 
 ```typescript
 const session = await client.createSession({
@@ -330,7 +330,7 @@ const session = await client.createSession({
 });
 ```
 
-### Filter Error Stack Traces
+### 過濾錯誤堆疊
 
 ```typescript
 const session = await client.createSession({
@@ -352,7 +352,7 @@ const session = await client.createSession({
 });
 ```
 
-### Audit Trail for Compliance
+### 合規稽核軌跡
 
 ```typescript
 interface AuditEntry {
@@ -387,7 +387,7 @@ const session = await client.createSession({
 });
 ```
 
-### Suppress Noisy Results
+### 抑制吵雜的結果
 
 ```typescript
 const NOISY_TOOLS = ["list_directory", "search_codebase"];
@@ -414,20 +414,20 @@ const session = await client.createSession({
 });
 ```
 
-## Best Practices
+## 最佳實務
 
-1. **Return `null` when no changes needed** - This is more efficient than returning an empty object or the same result.
+1. **不需要變更時回傳 `null`** - 比回傳空物件或相同結果更有效率。
 
-2. **Be careful with result modification** - Changing results can affect how the model interprets tool output. Only modify when necessary.
+2. **修改結果需謹慎** - 變更結果會影響模型對工具輸出的理解，只有必要時才修改。
 
-3. **Use `additionalContext` for hints** - Instead of modifying results, add context to help the model interpret them.
+3. **用 `additionalContext` 提示** - 與其改結果，不如補充脈絡協助模型理解。
 
-4. **Consider privacy when logging** - Tool results may contain sensitive data. Apply redaction before logging.
+4. **記錄時注意隱私** - 工具結果可能包含敏感資料，記錄前先做遮蔽。
 
-5. **Keep hooks fast** - Post-tool hooks run synchronously. Heavy processing should be done asynchronously or batched.
+5. **保持鉤子快速** - 工具使用後鉤子會同步執行，重工作請改成非同步或批次。
 
-## See Also
+## 另請參考
 
-- [Hooks Overview](./index.md)
-- [Pre-Tool Use Hook](./pre-tool-use.md)
-- [Error Handling Hook](./error-handling.md)
+- [鉤子總覽](./index.md)
+- [工具使用前鉤子](./pre-tool-use.md)
+- [錯誤處理鉤子](./error-handling.md)

@@ -1,25 +1,25 @@
-# Session Hooks
+# 工作階段鉤子
 
-Hooks allow you to intercept and customize the behavior of Copilot sessions at key points in the conversation lifecycle. Use hooks to:
+鉤子可在對話生命週期的關鍵節點攔截並自訂 Copilot 工作階段行為。使用鉤子可以：
 
-- **Control tool execution** - approve, deny, or modify tool calls
-- **Transform results** - modify tool outputs before they're processed
-- **Add context** - inject additional information at session start
-- **Handle errors** - implement custom error handling
-- **Audit and log** - track all interactions for compliance
+- **控制工具執行** - 核准、拒絕或修改工具呼叫
+- **轉換結果** - 在處理前修改工具輸出
+- **補充脈絡** - 在工作階段開始時注入額外資訊
+- **處理錯誤** - 實作自訂錯誤處理
+- **稽核與記錄** - 追蹤互動以符合合規要求
 
-## Available Hooks
+## 可用鉤子
 
-| Hook | Trigger | Use Case |
+| 鉤子 | 觸發時機 | 使用情境 |
 |------|---------|----------|
-| [`onPreToolUse`](./pre-tool-use.md) | Before a tool executes | Permission control, argument validation |
-| [`onPostToolUse`](./post-tool-use.md) | After a tool executes | Result transformation, logging |
-| [`onUserPromptSubmitted`](./user-prompt-submitted.md) | When user sends a message | Prompt modification, filtering |
-| [`onSessionStart`](./session-lifecycle.md#session-start) | Session begins | Add context, configure session |
-| [`onSessionEnd`](./session-lifecycle.md#session-end) | Session ends | Cleanup, analytics |
-| [`onErrorOccurred`](./error-handling.md) | Error happens | Custom error handling |
+| [`onPreToolUse`](./pre-tool-use.md) | 工具執行前 | 權限控制、參數驗證 |
+| [`onPostToolUse`](./post-tool-use.md) | 工具執行後 | 結果轉換、記錄 |
+| [`onUserPromptSubmitted`](./user-prompt-submitted.md) | 使用者送出訊息時 | 提示修改、過濾 |
+| [`onSessionStart`](./session-lifecycle.md#session-start) | 工作階段開始 | 補充脈絡、設定工作階段 |
+| [`onSessionEnd`](./session-lifecycle.md#session-end) | 工作階段結束 | 清理、分析 |
+| [`onErrorOccurred`](./error-handling.md) | 發生錯誤時 | 自訂錯誤處理 |
 
-## Quick Start
+## 快速開始
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -157,19 +157,19 @@ var session = await client.CreateSessionAsync(new SessionConfig
 
 </details>
 
-## Hook Invocation Context
+## 鉤子呼叫脈絡
 
-Every hook receives an `invocation` parameter with context about the current session:
+每個鉤子都會收到 `invocation` 參數，包含目前工作階段的脈絡資訊：
 
-| Field | Type | Description |
+| 欄位 | 型別 | 說明 |
 |-------|------|-------------|
-| `sessionId` | string | The ID of the current session |
+| `sessionId` | string | 目前工作階段 ID |
 
-This allows hooks to maintain state or perform session-specific logic.
+這能讓鉤子維護狀態或執行與工作階段相關的邏輯。
 
-## Common Patterns
+## 常見模式
 
-### Logging All Tool Calls
+### 記錄所有工具呼叫
 
 ```typescript
 const session = await client.createSession({
@@ -186,7 +186,7 @@ const session = await client.createSession({
 });
 ```
 
-### Blocking Dangerous Tools
+### 阻擋危險工具
 
 ```typescript
 const BLOCKED_TOOLS = ["shell", "bash", "exec"];
@@ -206,7 +206,7 @@ const session = await client.createSession({
 });
 ```
 
-### Adding User Context
+### 加入使用者脈絡
 
 ```typescript
 const session = await client.createSession({
@@ -221,16 +221,16 @@ const session = await client.createSession({
 });
 ```
 
-## Hook Guides
+## 鉤子指南
 
-- **[Pre-Tool Use Hook](./pre-tool-use.md)** - Control tool execution permissions
-- **[Post-Tool Use Hook](./post-tool-use.md)** - Transform tool results
-- **[User Prompt Submitted Hook](./user-prompt-submitted.md)** - Modify user prompts
-- **[Session Lifecycle Hooks](./session-lifecycle.md)** - Session start and end
-- **[Error Handling Hook](./error-handling.md)** - Custom error handling
+- **[工具使用前鉤子](./pre-tool-use.md)** - 控制工具執行權限
+- **[工具使用後鉤子](./post-tool-use.md)** - 轉換工具結果
+- **[使用者提示已送出鉤子](./user-prompt-submitted.md)** - 修改使用者提示
+- **[工作階段生命週期鉤子](./session-lifecycle.md)** - 工作階段開始與結束
+- **[錯誤處理鉤子](./error-handling.md)** - 自訂錯誤處理
 
-## See Also
+## 另請參考
 
-- [Getting Started Guide](../getting-started.md)
-- [Custom Tools](../getting-started.md#step-4-add-a-custom-tool)
-- [Debugging Guide](../troubleshooting/debugging.md)
+- [入門指南](../getting-started.md)
+- [自訂工具](../getting-started.md#step-4-add-a-custom-tool)
+- [除錯指南](../troubleshooting/debugging.md)

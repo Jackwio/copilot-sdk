@@ -1,12 +1,12 @@
-# Local CLI Setup
+# 本機 CLI 設定
 
-Use the Copilot SDK with the CLI already signed in on your machine. This is the simplest configuration — zero auth code, zero infrastructure.
+使用已在你機器上登入的 CLI 搭配 Copilot SDK。這是最簡單的設定—零驗證程式碼、零基礎設施。
 
-**Best for:** Personal projects, prototyping, local development, learning the SDK.
+**最適合：** 個人專案、原型、在地開發、學習 SDK。
 
-## How It Works
+## 運作方式
 
-When you install the Copilot CLI and sign in, your credentials are stored in the system keychain. The SDK automatically starts the CLI as a child process and uses those stored credentials.
+當你安裝 Copilot CLI 並登入後，憑證會儲存在系統鑰匙圈中。SDK 會自動啟動 CLI 作為子行程並使用這些憑證。
 
 ```mermaid
 flowchart LR
@@ -20,15 +20,15 @@ flowchart LR
     style YourMachine fill:#0d1117,stroke:#58a6ff,color:#c9d1d9
 ```
 
-**Key characteristics:**
-- CLI is spawned automatically by the SDK (no setup needed)
-- Authentication uses the signed-in user's credentials from the system keychain
-- Communication happens over stdio (stdin/stdout) — no network ports
-- Sessions are local to your machine
+**主要特性：**
+- CLI 由 SDK 自動啟動（不需額外設定）
+- 驗證使用系統鑰匙圈中的已登入使用者憑證
+- 透過 stdio（stdin/stdout）通訊—無需開放網路埠
+- 工作階段僅存在於本機
 
-## Quick Start
+## 快速開始
 
-The default configuration requires no options at all:
+預設設定不需要任何選項：
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -124,9 +124,9 @@ Console.WriteLine(response?.Data.Content);
 
 </details>
 
-That's it. The SDK handles everything: starting the CLI, authenticating, and managing the session.
+就這樣。SDK 會處理一切：啟動 CLI、驗證，以及管理工作階段。
 
-## What's Happening Under the Hood
+## 底層發生了什麼
 
 ```mermaid
 sequenceDiagram
@@ -154,9 +154,9 @@ sequenceDiagram
     SDK-->>App: Response data
 ```
 
-## Configuration Options
+## 設定選項
 
-While defaults work great, you can customize the local setup:
+預設設定已足夠，但你也可自訂本機設定：
 
 ```typescript
 const client = new CopilotClient({
@@ -174,9 +174,9 @@ const client = new CopilotClient({
 });
 ```
 
-## Using Environment Variables
+## 使用環境變數
 
-Instead of the keychain, you can authenticate via environment variables. This is useful for CI or when you don't want interactive login.
+你也可以改用環境變數進行驗證，而不是鑰匙圈。這在 CI 或不想互動式登入時很有用。
 
 ```bash
 # Set one of these (in priority order):
@@ -185,11 +185,11 @@ export GH_TOKEN="gho_xxxx"               # GitHub CLI compatible
 export GITHUB_TOKEN="gho_xxxx"           # GitHub Actions compatible
 ```
 
-The SDK picks these up automatically — no code changes needed.
+SDK 會自動讀取這些設定—不需要修改程式碼。
 
-## Managing Sessions
+## 管理工作階段
 
-With the local CLI, sessions default to ephemeral. To create resumable sessions, provide your own session ID:
+使用本機 CLI 時，工作階段預設為暫時性。若要建立可恢復的工作階段，請提供自訂工作階段 ID：
 
 ```typescript
 // Create a named session
@@ -202,30 +202,30 @@ const session = await client.createSession({
 const resumed = await client.resumeSession("my-project-analysis");
 ```
 
-Session state is stored locally at `~/.copilot/session-state/{sessionId}/`.
+工作階段狀態會儲存在 `~/.copilot/session-state/{sessionId}/`。
 
-## Limitations
+## 限制
 
-| Limitation | Details |
+| 限制 | 說明 |
 |------------|---------|
-| **Single user** | Credentials are tied to whoever signed in to the CLI |
-| **Local only** | The CLI runs on the same machine as your app |
-| **No multi-tenant** | Can't serve multiple users from one CLI instance |
-| **Requires CLI login** | User must run `copilot` and authenticate first |
+| **單一使用者** | 憑證綁定於登入 CLI 的使用者 |
+| **僅限本機** | CLI 與你的應用程式必須在同一台機器上 |
+| **不支援多租戶** | 無法由一個 CLI 實例服務多位使用者 |
+| **需要 CLI 登入** | 使用者必須先執行 `copilot` 並完成驗證 |
 
-## When to Move On
+## 何時該升級配置
 
-If you need any of these, it's time to pick a more advanced setup:
+若你有以下需求，請改用更進階的設定：
 
-| Need | Next Guide |
+| 需求 | 下一個指南 |
 |------|-----------|
-| Ship your app to others | [Bundled CLI](./bundled-cli.md) |
-| Multiple users signing in | [GitHub OAuth](./github-oauth.md) |
-| Run on a server | [Backend Services](./backend-services.md) |
-| Use your own model keys | [BYOK](../auth/byok.md) |
+| 將應用程式交付給其他人使用 | [內嵌 CLI](./bundled-cli.md) |
+| 多位使用者登入 | [GitHub OAuth](./github-oauth.md) |
+| 在伺服器上執行 | [後端服務](./backend-services.md) |
+| 使用自己的模型金鑰 | [BYOK](../auth/byok.md) |
 
-## Next Steps
+## 下一步
 
-- **[Getting Started tutorial](../getting-started.md)** — Build a complete interactive app
-- **[Authentication docs](../auth/index.md)** — All auth methods in detail
-- **[Session Persistence](../features/session-persistence.md)** — Advanced session management
+- **[入門教學](../getting-started.md)** — 建立完整的互動式應用程式
+- **[驗證文件](../auth/index.md)** — 完整的驗證方式說明
+- **[工作階段持久化](../features/session-persistence.md)** — 進階工作階段管理

@@ -1,76 +1,76 @@
-# GitHub Copilot SDK Documentation
+# GitHub Copilot SDK 文件
 
-Welcome to the GitHub Copilot SDK docs. Whether you're building your first Copilot-powered app or deploying to production, you'll find what you need here.
+歡迎來到 GitHub Copilot SDK 文件。無論你是在打造第一個 Copilot 驅動的應用程式，或是部署到生產環境，都能在這裡找到所需資訊。
 
-## Where to Start
+## 從哪裡開始
 
-| I want to... | Go to |
+| 我想要... | 前往 |
 |---|---|
-| **Build my first app** | [Getting Started](./getting-started.md) — end-to-end tutorial with streaming & custom tools |
-| **Set up for production** | [Setup Guides](./setup/index.md) — architecture, deployment patterns, scaling |
-| **Configure authentication** | [Authentication](./auth/index.md) — GitHub OAuth, environment variables, BYOK |
-| **Add features to my app** | [Features](./features/index.md) — hooks, custom agents, MCP, skills, and more |
-| **Debug an issue** | [Troubleshooting](./troubleshooting/debugging.md) — common problems and solutions |
+| **建立第一個應用程式** | [入門指南](./getting-started.md) — 端到端教學，含串流與自訂工具 |
+| **進行生產環境設定** | [設定指南](./setup/index.md) — 架構、部署模式、擴充 |
+| **設定驗證** | [驗證](./auth/index.md) — GitHub OAuth、環境變數、BYOK |
+| **為應用程式新增功能** | [功能](./features/index.md) — 鉤子、自訂代理程式、MCP、技能等 |
+| **除錯問題** | [疑難排解](./troubleshooting/debugging.md) — 常見問題與解法 |
 
-## Documentation Map
+## 文件地圖
 
-### [Getting Started](./getting-started.md)
+### [入門指南](./getting-started.md)
 
-Step-by-step tutorial that takes you from zero to a working Copilot app with streaming responses and custom tools.
+一步一步帶你從零到可運作的 Copilot 應用程式，包含串流回應與自訂工具。
 
-### [Setup](./setup/index.md)
+### [設定](./setup/index.md)
 
-How to configure and deploy the SDK for your use case.
+如何針對你的使用情境設定與部署 SDK。
 
-- [Local CLI](./setup/local-cli.md) — simplest path, uses your signed-in CLI
-- [Bundled CLI](./setup/bundled-cli.md) — ship the CLI with your app
-- [Backend Services](./setup/backend-services.md) — server-side with headless CLI over TCP
-- [GitHub OAuth](./setup/github-oauth.md) — implement the OAuth flow
-- [Azure Managed Identity](./setup/azure-managed-identity.md) — BYOK with Azure AI Foundry
-- [Scaling & Multi-Tenancy](./setup/scaling.md) — horizontal scaling, isolation patterns
+- [本機 CLI](./setup/local-cli.md) — 最簡單路徑，使用你已登入的 CLI
+- [內嵌 CLI](./setup/bundled-cli.md) — 隨你的應用程式一起部署 CLI
+- [後端服務](./setup/backend-services.md) — 伺服器端使用無頭 CLI 走 TCP
+- [GitHub OAuth](./setup/github-oauth.md) — 實作 OAuth 流程
+- [Azure 受控識別](./setup/azure-managed-identity.md) — 使用 Azure AI Foundry 的 BYOK
+- [擴充與多租戶](./setup/scaling.md) — 水平擴充與隔離模式
 
-### [Authentication](./auth/index.md)
+### [驗證](./auth/index.md)
 
-Configuring how users and services authenticate with Copilot.
+設定使用者與服務如何與 Copilot 驗證。
 
-- [Authentication Overview](./auth/index.md) — methods, priority order, and examples
-- [Bring Your Own Key (BYOK)](./auth/byok.md) — use your own API keys from OpenAI, Azure, Anthropic, and more
+- [驗證總覽](./auth/index.md) — 方法、優先順序與範例
+- [Bring Your Own Key (BYOK)](./auth/byok.md) — 使用你自己的 OpenAI、Azure、Anthropic 等 API 金鑰
 
-### [Features](./features/index.md)
+### [功能](./features/index.md)
 
-Guides for building with the SDK's capabilities.
+使用 SDK 能力打造功能的指南。
 
-- [Hooks](./features/hooks.md) — intercept and customize session behavior
-- [Custom Agents](./features/custom-agents.md) — define specialized sub-agents
-- [MCP Servers](./features/mcp.md) — integrate Model Context Protocol servers
-- [Skills](./features/skills.md) — load reusable prompt modules
-- [Image Input](./features/image-input.md) — send images as attachments
-- [Streaming Events](./features/streaming-events.md) — real-time event reference
-- [Steering & Queueing](./features/steering-and-queueing.md) — message delivery modes
-- [Session Persistence](./features/session-persistence.md) — resume sessions across restarts
+- [鉤子](./features/hooks.md) — 攔截並自訂工作階段行為
+- [自訂代理程式](./features/custom-agents.md) — 定義專門化子代理程式
+- [MCP 伺服器](./features/mcp.md) — 整合 Model Context Protocol 伺服器
+- [技能](./features/skills.md) — 載入可重用的提示模組
+- [影像輸入](./features/image-input.md) — 將影像作為附件送入工作階段
+- [串流事件](./features/streaming-events.md) — 即時事件參考
+- [導向與佇列](./features/steering-and-queueing.md) — 訊息傳遞模式
+- [工作階段持久化](./features/session-persistence.md) — 在重啟後恢復工作階段
 
-### [Hooks Reference](./hooks/index.md)
+### [鉤子參考](./hooks/index.md)
 
-Detailed API reference for each session hook.
+每種工作階段鉤子的詳細 API 參考。
 
-- [Pre-Tool Use](./hooks/pre-tool-use.md) — approve, deny, or modify tool calls
-- [Post-Tool Use](./hooks/post-tool-use.md) — transform tool results
-- [User Prompt Submitted](./hooks/user-prompt-submitted.md) — modify or filter user messages
-- [Session Lifecycle](./hooks/session-lifecycle.md) — session start and end
-- [Error Handling](./hooks/error-handling.md) — custom error handling
+- [工具使用前](./hooks/pre-tool-use.md) — 核准、拒絕或修改工具呼叫
+- [工具使用後](./hooks/post-tool-use.md) — 轉換工具結果
+- [使用者提示已送出](./hooks/user-prompt-submitted.md) — 修改或過濾使用者訊息
+- [工作階段生命週期](./hooks/session-lifecycle.md) — 工作階段開始與結束
+- [錯誤處理](./hooks/error-handling.md) — 自訂錯誤處理
 
-### [Troubleshooting](./troubleshooting/debugging.md)
+### [疑難排解](./troubleshooting/debugging.md)
 
-- [Debugging Guide](./troubleshooting/debugging.md) — common issues and solutions
-- [MCP Debugging](./troubleshooting/mcp-debugging.md) — MCP-specific troubleshooting
-- [Compatibility](./troubleshooting/compatibility.md) — SDK vs CLI feature matrix
+- [除錯指南](./troubleshooting/debugging.md) — 常見問題與解法
+- [MCP 除錯](./troubleshooting/mcp-debugging.md) — MCP 專屬疑難排解
+- [相容性](./troubleshooting/compatibility.md) — SDK 與 CLI 功能矩陣
 
-### [Observability](./observability/opentelemetry.md)
+### [可觀測性](./observability/opentelemetry.md)
 
-- [OpenTelemetry Instrumentation](./observability/opentelemetry.md) — built-in TelemetryConfig, trace context propagation, and application-level tracing
+- [OpenTelemetry 儀表化](./observability/opentelemetry.md) — 內建 TelemetryConfig、追蹤脈絡傳播與應用程式層級追蹤
 
-### [Integrations](./integrations/microsoft-agent-framework.md)
+### [整合](./integrations/microsoft-agent-framework.md)
 
-Guides for using the SDK with other platforms and frameworks.
+使用 SDK 與其他平台與框架整合的指南。
 
-- [Microsoft Agent Framework](./integrations/microsoft-agent-framework.md) — MAF multi-agent workflows
+- [Microsoft Agent Framework](./integrations/microsoft-agent-framework.md) — MAF 多代理工作流程

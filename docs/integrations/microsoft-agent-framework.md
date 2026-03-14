@@ -1,31 +1,31 @@
-# Microsoft Agent Framework Integration
+# Microsoft Agent Framework 整合
 
-Use the Copilot SDK as an agent provider inside the [Microsoft Agent Framework](https://devblogs.microsoft.com/semantic-kernel/build-ai-agents-with-github-copilot-sdk-and-microsoft-agent-framework/) (MAF) to compose multi-agent workflows alongside Azure OpenAI, Anthropic, and other providers.
+在 [Microsoft Agent Framework](https://devblogs.microsoft.com/semantic-kernel/build-ai-agents-with-github-copilot-sdk-and-microsoft-agent-framework/)（MAF）中將 Copilot SDK 作為代理供應者，與 Azure OpenAI、Anthropic 等其他供應者一起編排多代理工作流程。
 
-## Overview
+## 概覽
 
-The Microsoft Agent Framework is the unified successor to Semantic Kernel and AutoGen. It provides a standard interface for building, orchestrating, and deploying AI agents. Dedicated integration packages let you wrap a Copilot SDK client as a first-class MAF agent — interchangeable with any other agent provider in the framework.
+Microsoft Agent Framework 是 Semantic Kernel 與 AutoGen 的統一繼任者，提供建置、編排與部署 AI 代理的標準介面。專用整合套件讓你把 Copilot SDK 用戶端包裝成一級 MAF 代理，可與框架內任何其他代理供應者互換使用。
 
-| Concept | Description |
+| 概念 | 說明 |
 |---------|-------------|
-| **Microsoft Agent Framework** | Open-source framework for single- and multi-agent orchestration in .NET and Python |
-| **Agent provider** | A backend that powers an agent (Copilot, Azure OpenAI, Anthropic, etc.) |
-| **Orchestrator** | A MAF component that coordinates agents in sequential, concurrent, or handoff workflows |
-| **A2A protocol** | Agent-to-Agent communication standard supported by the framework |
+| **Microsoft Agent Framework** | .NET 與 Python 的單代理/多代理編排開源框架 |
+| **Agent provider** | 提供代理能力的後端（Copilot、Azure OpenAI、Anthropic 等） |
+| **Orchestrator** | 協調代理在序列、並行或交接流程中的 MAF 元件 |
+| **A2A protocol** | 框架支援的代理對代理通訊標準 |
 
-> **Note:** MAF integration packages are available for **.NET** and **Python**. For TypeScript and Go, use the Copilot SDK directly — the standard SDK APIs already provide tool calling, streaming, and custom agents.
+> **注意：** MAF 整合套件提供 **.NET** 與 **Python** 版本。TypeScript 與 Go 請直接使用 Copilot SDK — 標準 SDK API 已提供工具呼叫、串流與自訂代理。
 
-## Prerequisites
+## 先決條件
 
-Before you begin, ensure you have:
+開始前請確認具備：
 
-- A working [Copilot SDK setup](../getting-started.md) in your language of choice
-- A GitHub Copilot subscription (Individual, Business, or Enterprise)
-- The Copilot CLI installed or available via the SDK's bundled CLI
+- 已可運作的 [Copilot SDK 設定](../getting-started.md)（你偏好的語言）
+- GitHub Copilot 訂閱（個人、商務或企業）
+- 已安裝 Copilot CLI，或可透過 SDK 的內嵌 CLI 使用
 
-## Installation
+## 安裝
 
-Install the Copilot SDK alongside the MAF integration package for your language:
+安裝 Copilot SDK 與對應語言的 MAF 整合套件：
 
 <details open>
 <summary><strong>.NET</strong></summary>
@@ -46,9 +46,9 @@ pip install copilot-sdk agent-framework-github-copilot
 
 </details>
 
-## Basic Usage
+## 基本用法
 
-Wrap the Copilot SDK client as a MAF agent with a single method call. The resulting agent conforms to the framework's standard interface and can be used anywhere a MAF agent is expected.
+使用單一方法呼叫即可將 Copilot SDK 用戶端包裝為 MAF 代理。產生的代理符合框架標準介面，可在任何需要 MAF 代理的地方使用。
 
 <details open>
 <summary><strong>.NET</strong></summary>
@@ -92,9 +92,9 @@ async def main():
 
 </details>
 
-## Adding Custom Tools
+## 加入自訂工具
 
-Extend your Copilot agent with custom function tools. Tools defined through the standard Copilot SDK are automatically available when the agent runs inside MAF.
+使用自訂函式工具擴充 Copilot 代理。透過標準 Copilot SDK 定義的工具，會在代理於 MAF 內執行時自動可用。
 
 <details open>
 <summary><strong>.NET</strong></summary>
@@ -153,7 +153,7 @@ async def main():
 
 </details>
 
-You can also use Copilot SDK's native tool definition alongside MAF tools:
+你也可以將 Copilot SDK 的原生工具定義與 MAF 工具並用：
 
 <details open>
 <summary><strong>Node.js / TypeScript (standalone SDK)</strong></summary>
@@ -180,13 +180,13 @@ await session.sendAndWait({ prompt: "What's the weather like in Seattle?" });
 
 </details>
 
-## Multi-Agent Workflows
+## 多代理工作流程
 
-The primary benefit of MAF integration is composing Copilot alongside other agent providers in orchestrated workflows. Use the framework's built-in orchestrators to create pipelines where different agents handle different steps.
+MAF 整合的主要價值是讓 Copilot 能與其他代理供應者一起編排工作流程。使用框架內建的編排器建立管線，讓不同代理負責不同步驟。
 
-### Sequential Workflow
+### 序列式工作流程
 
-Run agents one after another, passing output from one to the next:
+依序執行代理，把上一個的輸出傳給下一個：
 
 <details open>
 <summary><strong>.NET</strong></summary>
@@ -259,9 +259,9 @@ async def main():
 
 </details>
 
-### Concurrent Workflow
+### 並行工作流程
 
-Run multiple agents in parallel and aggregate their results:
+平行執行多個代理並彙整結果：
 
 <details open>
 <summary><strong>.NET</strong></summary>
@@ -296,9 +296,9 @@ Console.WriteLine(combinedResult);
 
 </details>
 
-## Streaming Responses
+## 串流回應
 
-When building interactive applications, stream agent responses to show real-time output. The MAF integration preserves the Copilot SDK's streaming capabilities.
+在建置互動式應用程式時，可串流代理回應以即時顯示輸出。MAF 整合會保留 Copilot SDK 的串流能力。
 
 <details open>
 <summary><strong>.NET</strong></summary>
@@ -345,7 +345,7 @@ async def main():
 
 </details>
 
-You can also stream directly through the Copilot SDK without MAF:
+你也可以不透過 MAF、直接用 Copilot SDK 進行串流：
 
 <details open>
 <summary><strong>Node.js / TypeScript (standalone SDK)</strong></summary>
@@ -369,35 +369,35 @@ await session.sendAndWait({ prompt: "Write a quicksort implementation in TypeScr
 
 </details>
 
-## Configuration Reference
+## 設定參考
 
-### MAF Agent Options
+### MAF 代理選項
 
-| Property | Type | Description |
+| 屬性 | 型別 | 說明 |
 |----------|------|-------------|
-| `Instructions` / `instructions` | `string` | System prompt for the agent |
-| `Tools` / `tools` | `AIFunction[]` / `list` | Custom function tools available to the agent |
-| `Streaming` / `streaming` | `bool` | Enable streaming responses |
-| `Model` / `model` | `string` | Override the default model |
+| `Instructions` / `instructions` | `string` | 代理的系統提示 |
+| `Tools` / `tools` | `AIFunction[]` / `list` | 代理可用的自訂函式工具 |
+| `Streaming` / `streaming` | `bool` | 啟用串流回應 |
+| `Model` / `model` | `string` | 覆寫預設模型 |
 
-### Copilot SDK Options (Passed Through)
+### Copilot SDK 選項（透傳）
 
-All standard [SessionConfig](../getting-started.md) options are still available when creating the underlying Copilot client. The MAF wrapper delegates to the SDK under the hood:
+建立底層 Copilot 用戶端時，所有標準 [SessionConfig](../getting-started.md) 選項仍可用。MAF 包裝層會在底層委派給 SDK：
 
-| SDK Feature | MAF Support |
+| SDK 功能 | MAF 支援 |
 |-------------|-------------|
-| Custom tools (`DefineTool` / `AIFunctionFactory`) | ✅ Merged with MAF tools |
-| MCP servers | ✅ Configured on the SDK client |
-| Custom agents / sub-agents | ✅ Available within the Copilot agent |
-| Infinite sessions | ✅ Configured on the SDK client |
-| Model selection | ✅ Overridable per agent or per call |
-| Streaming | ✅ Full delta event support |
+| 自訂工具（`DefineTool` / `AIFunctionFactory`） | ✅ 與 MAF 工具合併 |
+| MCP 伺服器 | ✅ 於 SDK 用戶端設定 |
+| 自訂代理 / 子代理 | ✅ 可在 Copilot 代理中使用 |
+| 無限工作階段 | ✅ 於 SDK 用戶端設定 |
+| 模型選擇 | ✅ 每個代理或每次呼叫可覆寫 |
+| 串流 | ✅ 完整 delta 事件支援 |
 
-## Best Practices
+## 最佳實務
 
-### Choose the right level of integration
+### 選擇合適的整合層級
 
-Use the MAF wrapper when you need to compose Copilot with other providers in orchestrated workflows. If your application only uses Copilot, the standalone SDK is simpler and gives you full control:
+當你需要在編排流程中將 Copilot 與其他供應者組合時，使用 MAF 包裝層。若你的應用程式只使用 Copilot，獨立 SDK 更簡單且控制力更完整：
 
 ```typescript
 // Standalone SDK — full control, simpler setup
@@ -411,9 +411,9 @@ const session = await client.createSession({
 const response = await session.sendAndWait({ prompt: "Explain this code" });
 ```
 
-### Keep agents focused
+### 讓代理保持聚焦
 
-When building multi-agent workflows, give each agent a specific role with clear instructions. Avoid overlapping responsibilities:
+建立多代理工作流程時，為每個代理指定清楚的角色與指示，避免職責重疊：
 
 ```typescript
 // ❌ Too vague — overlapping roles
@@ -429,9 +429,9 @@ const agents = [
 ];
 ```
 
-### Handle errors at the orchestration level
+### 在編排層處理錯誤
 
-Wrap agent calls in error handling, especially in multi-agent workflows where one agent's failure shouldn't block the entire pipeline:
+為代理呼叫加上錯誤處理，尤其是多代理工作流程中，一個代理失敗不應阻斷整個管線：
 
 <!-- docs-validate: skip -->
 ```csharp
@@ -447,10 +447,10 @@ catch (AgentException ex)
 }
 ```
 
-## See Also
+## 另請參考
 
-- [Getting Started](../getting-started.md) — initial Copilot SDK setup
-- [Custom Agents](../features/custom-agents.md) — define specialized sub-agents within the SDK
-- [Custom Skills](../features/skills.md) — reusable prompt modules
-- [Microsoft Agent Framework documentation](https://learn.microsoft.com/en-us/agent-framework/agents/providers/github-copilot) — official MAF docs for the Copilot provider
-- [Blog: Build AI Agents with GitHub Copilot SDK and Microsoft Agent Framework](https://devblogs.microsoft.com/semantic-kernel/build-ai-agents-with-github-copilot-sdk-and-microsoft-agent-framework/)
+- [入門指南](../getting-started.md) — Copilot SDK 初始設定
+- [自訂代理](../features/custom-agents.md) — 在 SDK 內定義專門化子代理
+- [自訂技能](../features/skills.md) — 可重用提示模組
+- [Microsoft Agent Framework 文件](https://learn.microsoft.com/en-us/agent-framework/agents/providers/github-copilot) — Copilot 供應者官方 MAF 文件
+- [部落格：使用 GitHub Copilot SDK 與 Microsoft Agent Framework 建立 AI 代理](https://devblogs.microsoft.com/semantic-kernel/build-ai-agents-with-github-copilot-sdk-and-microsoft-agent-framework/)

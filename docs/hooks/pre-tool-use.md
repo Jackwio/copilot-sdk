@@ -1,13 +1,13 @@
-# Pre-Tool Use Hook
+# 工具使用前鉤子
 
-The `onPreToolUse` hook is called **before** a tool executes. Use it to:
+`onPreToolUse` 鉤子會在工具執行 **之前** 被呼叫。可用於：
 
-- Approve or deny tool execution
-- Modify tool arguments
-- Add context for the tool
-- Suppress tool output from the conversation
+- 核准或拒絕工具執行
+- 修改工具參數
+- 為工具補充脈絡
+- 從對話中隱藏工具輸出
 
-## Hook Signature
+## 鉤子簽章
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -99,38 +99,38 @@ public delegate Task<PreToolUseHookOutput?> PreToolUseHandler(
 
 </details>
 
-## Input
+## 輸入
 
-| Field | Type | Description |
+| 欄位 | 型別 | 說明 |
 |-------|------|-------------|
-| `timestamp` | number | Unix timestamp when the hook was triggered |
-| `cwd` | string | Current working directory |
-| `toolName` | string | Name of the tool being called |
-| `toolArgs` | object | Arguments passed to the tool |
+| `timestamp` | number | 鉤子觸發時的 Unix 時間戳 |
+| `cwd` | string | 目前工作目錄 |
+| `toolName` | string | 正在呼叫的工具名稱 |
+| `toolArgs` | object | 傳給工具的參數 |
 
-## Output
+## 輸出
 
-Return `null` or `undefined` to allow the tool to execute with no changes. Otherwise, return an object with any of these fields:
+回傳 `null` 或 `undefined` 表示工具照常執行且不做變更。若要修改，回傳包含下列任一欄位的物件：
 
-| Field | Type | Description |
+| 欄位 | 型別 | 說明 |
 |-------|------|-------------|
-| `permissionDecision` | `"allow"` \| `"deny"` \| `"ask"` | Whether to allow the tool call |
-| `permissionDecisionReason` | string | Explanation shown to user (for deny/ask) |
-| `modifiedArgs` | object | Modified arguments to pass to the tool |
-| `additionalContext` | string | Extra context injected into the conversation |
-| `suppressOutput` | boolean | If true, tool output won't appear in conversation |
+| `permissionDecision` | `"allow"` \| `"deny"` \| `"ask"` | 是否允許工具呼叫 |
+| `permissionDecisionReason` | string | 顯示給使用者的原因（deny/ask） |
+| `modifiedArgs` | object | 要傳給工具的修改後參數 |
+| `additionalContext` | string | 注入對話的額外脈絡 |
+| `suppressOutput` | boolean | 若為 true，工具輸出不會出現在對話中 |
 
-### Permission Decisions
+### 權限決策
 
-| Decision | Behavior |
+| 決策 | 行為 |
 |----------|----------|
-| `"allow"` | Tool executes normally |
-| `"deny"` | Tool is blocked, reason shown to user |
-| `"ask"` | User is prompted to approve (interactive mode) |
+| `"allow"` | 工具正常執行 |
+| `"deny"` | 工具被阻擋，並向使用者顯示原因 |
+| `"ask"` | 會提示使用者核准（互動模式） |
 
-## Examples
+## 範例
 
-### Allow All Tools (Logging Only)
+### 允許所有工具（只記錄）
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -261,7 +261,7 @@ var session = await client.CreateSessionAsync(new SessionConfig
 
 </details>
 
-### Block Specific Tools
+### 阻擋特定工具
 
 ```typescript
 const BLOCKED_TOOLS = ["shell", "bash", "write_file", "delete_file"];
@@ -281,7 +281,7 @@ const session = await client.createSession({
 });
 ```
 
-### Modify Tool Arguments
+### 修改工具參數
 
 ```typescript
 const session = await client.createSession({
@@ -304,7 +304,7 @@ const session = await client.createSession({
 });
 ```
 
-### Restrict File Access to Specific Directories
+### 限制檔案存取到特定目錄
 
 ```typescript
 const ALLOWED_DIRECTORIES = ["/home/user/projects", "/tmp"];
@@ -331,7 +331,7 @@ const session = await client.createSession({
 });
 ```
 
-### Suppress Verbose Tool Output
+### 隱藏冗長的工具輸出
 
 ```typescript
 const VERBOSE_TOOLS = ["list_directory", "search_files"];
@@ -348,7 +348,7 @@ const session = await client.createSession({
 });
 ```
 
-### Add Context Based on Tool
+### 依工具加入脈絡
 
 ```typescript
 const session = await client.createSession({
@@ -366,11 +366,11 @@ const session = await client.createSession({
 });
 ```
 
-## Best Practices
+## 最佳實務
 
-1. **Always return a decision** - Returning `null` allows the tool, but being explicit with `{ permissionDecision: "allow" }` is clearer.
+1. **務必回傳決策** - 回傳 `null` 也會允許工具，但明確回傳 `{ permissionDecision: "allow" }` 更清楚。
 
-2. **Provide helpful denial reasons** - When denying, explain why so users understand:
+2. **提供有用的拒絕原因** - 當拒絕時請說明原因，讓使用者理解：
    ```typescript
    return {
      permissionDecision: "deny",
@@ -378,14 +378,14 @@ const session = await client.createSession({
    };
    ```
 
-3. **Be careful with argument modification** - Ensure modified args maintain the expected schema for the tool.
+3. **小心修改參數** - 確保修改後的參數仍符合工具預期的 schema。
 
-4. **Consider performance** - Pre-tool hooks run synchronously before each tool call. Keep them fast.
+4. **注意效能** - 工具使用前鉤子在每次工具呼叫前同步執行，務必保持快速。
 
-5. **Use `suppressOutput` judiciously** - Suppressing output means the model won't see the result, which may affect conversation quality.
+5. **審慎使用 `suppressOutput`** - 隱藏輸出代表模型看不到結果，可能影響對話品質。
 
-## See Also
+## 另請參考
 
-- [Hooks Overview](./index.md)
-- [Post-Tool Use Hook](./post-tool-use.md)
-- [Debugging Guide](../troubleshooting/debugging.md)
+- [鉤子總覽](./index.md)
+- [工具使用後鉤子](./post-tool-use.md)
+- [除錯指南](../troubleshooting/debugging.md)

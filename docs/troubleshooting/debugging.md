@@ -1,21 +1,21 @@
-# Debugging Guide
+# 除錯指南
 
-This guide covers common issues and debugging techniques for the Copilot SDK across all supported languages.
+本指南涵蓋 Copilot SDK 在所有支援語言中的常見問題與除錯方法。
 
-## Table of Contents
+## 目錄
 
-- [Enable Debug Logging](#enable-debug-logging)
-- [Common Issues](#common-issues)
-- [MCP Server Debugging](#mcp-server-debugging)
-- [Connection Issues](#connection-issues)
-- [Tool Execution Issues](#tool-execution-issues)
-- [Platform-Specific Issues](#platform-specific-issues)
+- [啟用除錯記錄](#enable-debug-logging)
+- [常見問題](#common-issues)
+- [MCP 伺服器除錯](#mcp-server-debugging)
+- [連線問題](#connection-issues)
+- [工具執行問題](#tool-execution-issues)
+- [平台特定問題](#platform-specific-issues)
 
 ---
 
-## Enable Debug Logging
+## 啟用除錯記錄 {#enable-debug-logging}
 
-The first step in debugging is enabling verbose logging to see what's happening under the hood.
+除錯第一步是啟用詳細記錄，以便看到底層發生的事情。
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -94,9 +94,9 @@ var client = new CopilotClient(new CopilotClientOptions
 
 </details>
 
-### Log Directory
+### 記錄目錄
 
-The CLI writes logs to a directory. You can specify a custom location:
+CLI 會把記錄寫入目錄。你可以指定自訂位置：
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -118,7 +118,7 @@ const client = new CopilotClient({
 # the CLI when running in server mode.
 ```
 
-> **Note:** Python SDK logging configuration is limited. For advanced logging, run the CLI manually with `--log-dir` and connect via `cli_url`.
+> **注意：** Python SDK 的記錄設定能力有限。若需要進階記錄，請手動以 `--log-dir` 執行 CLI，並透過 `cli_url` 連線。
 
 </details>
 
@@ -159,22 +159,22 @@ var client = new CopilotClient(new CopilotClientOptions
 
 ---
 
-## Common Issues
+## 常見問題 {#common-issues}
 
-### "CLI not found" / "copilot: command not found"
+### 找不到 CLI（"CLI not found" / "copilot: command not found"）
 
-**Cause:** The Copilot CLI is not installed or not in PATH.
+**原因：** Copilot CLI 未安裝或不在 PATH 中。
 
-**Solution:**
+**解法：**
 
-1. Install the CLI: [Installation guide](https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli)
+1. 安裝 CLI：[安裝指南](https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli)
 
-2. Verify installation:
+2. 驗證安裝：
    ```bash
    copilot --version
    ```
 
-3. Or specify the full path:
+3. 或指定完整路徑：
 
    <details open>
    <summary><strong>Node.js</strong></summary>
@@ -215,18 +215,18 @@ var client = new CopilotClient(new CopilotClientOptions
    ```
    </details>
 
-### "Not authenticated"
+### 未完成驗證（"Not authenticated"）
 
-**Cause:** The CLI is not authenticated with GitHub.
+**原因：** CLI 尚未使用 GitHub 驗證。
 
-**Solution:**
+**解法：**
 
-1. Authenticate the CLI:
+1. 驗證 CLI：
    ```bash
    copilot auth login
    ```
 
-2. Or provide a token programmatically:
+2. 或以程式方式提供權杖：
 
    <details open>
    <summary><strong>Node.js</strong></summary>
@@ -268,36 +268,36 @@ var client = new CopilotClient(new CopilotClientOptions
    ```
    </details>
 
-### "Session not found"
+### 找不到工作階段（"Session not found"）
 
-**Cause:** Attempting to use a session that was destroyed or doesn't exist.
+**原因：** 嘗試使用已被銷毀或不存在的工作階段。
 
-**Solution:**
+**解法：**
 
-1. Ensure you're not calling methods after `disconnect()`:
+1. 確認你沒有在 `disconnect()` 之後呼叫方法：
    ```typescript
    await session.disconnect();
    // Don't use session after this!
    ```
 
-2. For resuming sessions, verify the session ID exists:
+2. 若要恢復工作階段，先確認該 ID 存在：
    ```typescript
    const sessions = await client.listSessions();
    console.log("Available sessions:", sessions);
    ```
 
-### "Connection refused" / "ECONNREFUSED"
+### 連線被拒（"Connection refused" / "ECONNREFUSED"）
 
-**Cause:** The CLI server process crashed or failed to start.
+**原因：** CLI 伺服器行程崩潰或無法啟動。
 
-**Solution:**
+**解法：**
 
-1. Check if the CLI runs correctly standalone:
+1. 確認 CLI 可獨立執行：
    ```bash
    copilot --server --stdio
    ```
 
-2. Check for port conflicts if using TCP mode:
+2. 若使用 TCP 模式，檢查埠號衝突：
    ```typescript
    const client = new CopilotClient({
      useStdio: false,
@@ -307,49 +307,49 @@ var client = new CopilotClient(new CopilotClientOptions
 
 ---
 
-## MCP Server Debugging
+## MCP 伺服器除錯 {#mcp-server-debugging}
 
-MCP (Model Context Protocol) servers can be tricky to debug. For comprehensive MCP debugging guidance, see the dedicated **[MCP Debugging Guide](./mcp-debugging.md)**.
+MCP（Model Context Protocol）伺服器可能較難除錯。請參考專門的 **[MCP 除錯指南](./mcp-debugging.md)**。
 
-### Quick MCP Checklist
+### MCP 快速檢查清單
 
-- [ ] MCP server executable exists and runs independently
-- [ ] Command path is correct (use absolute paths)
-- [ ] Tools are enabled: `tools: ["*"]`
-- [ ] Server responds to `initialize` request correctly
-- [ ] Working directory (`cwd`) is set if needed
+- [ ] MCP 伺服器可執行且可獨立運作
+- [ ] 指令路徑正確（必要時使用絕對路徑）
+- [ ] 工具已啟用：`tools: ["*"]`
+- [ ] 伺服器能正確回應 `initialize`
+- [ ] 需要時已設定工作目錄（`cwd`）
 
-### Test Your MCP Server
+### 測試 MCP 伺服器
 
-Before integrating with the SDK, verify your MCP server works:
+在整合 SDK 前，先確認 MCP 伺服器可運作：
 
 ```bash
 echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"test","version":"1.0"}}}' | /path/to/your/mcp-server
 ```
 
-See [MCP Debugging Guide](./mcp-debugging.md) for detailed troubleshooting.
+更多細節請見 [MCP 除錯指南](./mcp-debugging.md)。
 
 ---
 
-## Connection Issues
+## 連線問題 {#connection-issues}
 
-### Stdio vs TCP Mode
+### Stdio vs TCP 模式
 
-The SDK supports two transport modes:
+SDK 支援兩種傳輸模式：
 
-| Mode | Description | Use Case |
+| 模式 | 說明 | 使用情境 |
 |------|-------------|----------|
-| **Stdio** (default) | CLI runs as subprocess, communicates via pipes | Local development, single process |
-| **TCP** | CLI runs separately, communicates via TCP socket | Multiple clients, remote CLI |
+| **Stdio**（預設） | CLI 以子行程執行，透過管道通訊 | 本機開發、單一行程 |
+| **TCP** | CLI 獨立執行，透過 TCP socket 通訊 | 多用戶端、遠端 CLI |
 
-**Stdio mode (default):**
+**Stdio 模式（預設）：**
 ```typescript
 const client = new CopilotClient({
   useStdio: true,  // This is the default
 });
 ```
 
-**TCP mode:**
+**TCP 模式：**
 ```typescript
 const client = new CopilotClient({
   useStdio: false,
@@ -357,29 +357,29 @@ const client = new CopilotClient({
 });
 ```
 
-**Connect to existing server:**
+**連線到既有伺服器：**
 ```typescript
 const client = new CopilotClient({
   cliUrl: "localhost:8080",  // Connect to running server
 });
 ```
 
-### Diagnosing Connection Failures
+### 診斷連線失敗
 
-1. **Check client state:**
+1. **檢查用戶端狀態：**
    ```typescript
    console.log("Connection state:", client.getState());
    // Should be "connected" after start()
    ```
 
-2. **Listen for state changes:**
+2. **監聽狀態變更：**
    ```typescript
    client.on("stateChange", (state) => {
      console.log("State changed to:", state);
    });
    ```
 
-3. **Verify CLI process is running:**
+3. **確認 CLI 行程正在執行：**
    ```bash
    # Check for copilot processes
    ps aux | grep copilot
@@ -387,11 +387,11 @@ const client = new CopilotClient({
 
 ---
 
-## Tool Execution Issues
+## 工具執行問題 {#tool-execution-issues}
 
-### Custom Tool Not Being Called
+### 自訂工具未被呼叫
 
-1. **Verify tool registration:**
+1. **確認工具已註冊：**
    ```typescript
    const session = await client.createSession({
      tools: [myTool],
@@ -401,7 +401,7 @@ const client = new CopilotClient({
    console.log("Registered tools:", session.getTools?.());
    ```
 
-2. **Check tool schema is valid JSON Schema:**
+2. **檢查工具 schema 是否為合法 JSON Schema：**
    ```typescript
    const myTool = {
      name: "get_weather",
@@ -419,7 +419,7 @@ const client = new CopilotClient({
    };
    ```
 
-3. **Ensure handler returns valid result:**
+3. **確認 handler 回傳有效結果：**
    ```typescript
    handler: async (args) => {
      // Must return something JSON-serializable
@@ -429,9 +429,9 @@ const client = new CopilotClient({
    }
    ```
 
-### Tool Errors Not Surfacing
+### 工具錯誤未顯示
 
-Subscribe to error events:
+訂閱錯誤事件：
 
 ```typescript
 session.on("tool.execution_error", (event) => {
@@ -445,36 +445,36 @@ session.on("error", (event) => {
 
 ---
 
-## Platform-Specific Issues
+## 平台特定問題 {#platform-specific-issues}
 
 ### Windows
 
-1. **Path separators:** Use raw strings or forward slashes:
+1. **路徑分隔符：** 使用 raw string 或斜線：
    ```csharp
    CliPath = @"C:\Program Files\GitHub\copilot.exe"
    // or
    CliPath = "C:/Program Files/GitHub/copilot.exe"
    ```
 
-2. **PATHEXT resolution:** The SDK handles this automatically, but if issues persist:
+2. **PATHEXT 解析：** SDK 會自動處理；若仍有問題：
    ```csharp
    // Explicitly specify .exe
    Command = "myserver.exe"  // Not just "myserver"
    ```
 
-3. **Console encoding:** Ensure UTF-8 for proper JSON handling:
+3. **主控台編碼：** 確保 UTF-8 以正確處理 JSON：
    ```csharp
    Console.OutputEncoding = System.Text.Encoding.UTF8;
    ```
 
 ### macOS
 
-1. **Gatekeeper issues:** If CLI is blocked:
+1. **Gatekeeper 問題：** 若 CLI 被封鎖：
    ```bash
    xattr -d com.apple.quarantine /path/to/copilot
    ```
 
-2. **PATH issues in GUI apps:** GUI applications may not inherit shell PATH:
+2. **GUI App 的 PATH 問題：** GUI 應用程式可能不會繼承 shell PATH：
    ```typescript
    const client = new CopilotClient({
      cliPath: "/opt/homebrew/bin/copilot",  // Full path
@@ -483,36 +483,36 @@ session.on("error", (event) => {
 
 ### Linux
 
-1. **Permission issues:**
+1. **權限問題：**
    ```bash
    chmod +x /path/to/copilot
    ```
 
-2. **Missing libraries:** Check for required shared libraries:
+2. **缺少函式庫：** 檢查必要的共享函式庫：
    ```bash
    ldd /path/to/copilot
    ```
 
 ---
 
-## Getting Help
+## 尋求協助
 
-If you're still stuck:
+若仍卡住：
 
-1. **Collect debug information:**
-   - SDK version
-   - CLI version (`copilot --version`)
-   - Operating system
-   - Debug logs
-   - Minimal reproduction code
+1. **收集除錯資訊：**
+   - SDK 版本
+   - CLI 版本（`copilot --version`）
+   - 作業系統
+   - 除錯記錄
+   - 最小重現程式碼
 
-2. **Search existing issues:** [GitHub Issues](https://github.com/github/copilot-sdk/issues)
+2. **搜尋既有議題：** [GitHub Issues](https://github.com/github/copilot-sdk/issues)
 
-3. **Open a new issue** with the collected information
+3. **開新 issue** 並附上上述資訊
 
-## See Also
+## 另請參考
 
-- [Getting Started Guide](../getting-started.md)
-- [MCP Overview](../features/mcp.md) - MCP configuration and setup
-- [MCP Debugging Guide](./mcp-debugging.md) - Detailed MCP troubleshooting
-- [API Reference](https://github.com/github/copilot-sdk)
+- [入門指南](../getting-started.md)
+- [MCP 概覽](../features/mcp.md) - MCP 設定與部署
+- [MCP 除錯指南](./mcp-debugging.md) - MCP 詳細疑難排解
+- [API 參考](https://github.com/github/copilot-sdk)

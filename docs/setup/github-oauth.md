@@ -1,12 +1,12 @@
-# GitHub OAuth Setup
+# GitHub OAuth 設定
 
-Let users authenticate with their GitHub accounts to use Copilot through your application. This supports individual accounts, organization memberships, and enterprise identities.
+讓使用者以 GitHub 帳號驗證，透過你的應用程式使用 Copilot。支援個人帳號、組織成員與企業身分。
 
-**Best for:** Multi-user apps, internal tools with org access control, SaaS products, apps where users have GitHub accounts.
+**最適合：** 多使用者應用、具組織存取控制的內部工具、SaaS 產品、使用者擁有 GitHub 帳號的應用程式。
 
-## How It Works
+## 運作方式
 
-You create a GitHub OAuth App (or GitHub App), users authorize it, and you pass their access token to the SDK. Copilot requests are made on behalf of each authenticated user, using their Copilot subscription.
+你建立 GitHub OAuth App（或 GitHub App），使用者授權後，你將其存取權杖傳給 SDK。Copilot 請求會以每位已驗證使用者的身分發送，並使用其 Copilot 訂閱。
 
 ```mermaid
 sequenceDiagram
@@ -33,13 +33,13 @@ sequenceDiagram
     SDK-->>App: Display to user
 ```
 
-**Key characteristics:**
-- Each user authenticates with their own GitHub account
-- Copilot usage is billed to each user's subscription
-- Supports GitHub organizations and enterprise accounts
-- Your app never handles model API keys — GitHub manages everything
+**主要特性：**
+- 每位使用者以自己的 GitHub 帳號驗證
+- Copilot 使用量會計入各使用者的訂閱
+- 支援 GitHub 組織與企業帳號
+- 你的應用程式不需管理模型 API 金鑰—全部由 GitHub 負責
 
-## Architecture
+## 架構
 
 ```mermaid
 flowchart TB
@@ -72,23 +72,23 @@ flowchart TB
     style CLI fill:#0d1117,stroke:#3fb950,color:#c9d1d9
 ```
 
-## Step 1: Create a GitHub OAuth App
+## 步驟 1：建立 GitHub OAuth App
 
-1. Go to **GitHub Settings → Developer Settings → OAuth Apps → New OAuth App**
-   (or for organizations: **Organization Settings → Developer Settings**)
+1. 前往 **GitHub Settings → Developer Settings → OAuth Apps → New OAuth App**
+   （若為組織：**Organization Settings → Developer Settings**）
 
-2. Fill in:
-   - **Application name**: Your app's name
-   - **Homepage URL**: Your app's URL
-   - **Authorization callback URL**: Your OAuth callback endpoint (e.g., `https://yourapp.com/auth/callback`)
+2. 填寫：
+   - **Application name**：你的應用程式名稱
+   - **Homepage URL**：你的應用程式網址
+   - **Authorization callback URL**：你的 OAuth callback 端點（例如 `https://yourapp.com/auth/callback`）
 
-3. Note your **Client ID** and generate a **Client Secret**
+3. 記下你的 **Client ID** 並建立 **Client Secret**
 
-> **GitHub App vs OAuth App:** Both work. GitHub Apps offer finer-grained permissions and are recommended for new projects. OAuth Apps are simpler to set up. The token flow is the same from the SDK's perspective.
+> **GitHub App 與 OAuth App：** 兩者皆可使用。GitHub App 提供更細緻的權限，建議新專案採用；OAuth App 設定較簡單。從 SDK 的角度看，權杖流程相同。
 
-## Step 2: Implement the OAuth Flow
+## 步驟 2：實作 OAuth 流程
 
-Your application handles the standard GitHub OAuth flow. Here's the server-side token exchange:
+你的應用程式需處理標準 GitHub OAuth 流程。以下是伺服器端的權杖交換：
 
 ```typescript
 // Server-side: Exchange authorization code for user token
@@ -111,9 +111,9 @@ async function handleOAuthCallback(code: string): Promise<string> {
 }
 ```
 
-## Step 3: Pass the Token to the SDK
+## 步驟 3：把權杖傳給 SDK
 
-Create a SDK client for each authenticated user, passing their token:
+為每位已驗證使用者建立 SDK 用戶端並傳入權杖：
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -277,9 +277,9 @@ var response = await session.SendAndWaitAsync(
 
 </details>
 
-## Enterprise & Organization Access
+## 企業與組織存取
 
-GitHub OAuth naturally supports enterprise scenarios. When users authenticate with GitHub, their org memberships and enterprise associations come along.
+GitHub OAuth 天然支援企業情境。使用者以 GitHub 驗證時，其組織成員資格與企業關聯會一併帶入。
 
 ```mermaid
 flowchart TB
@@ -310,9 +310,9 @@ flowchart TB
     style App fill:#0d1117,stroke:#58a6ff,color:#c9d1d9
 ```
 
-### Verify Organization Membership
+### 驗證組織成員資格
 
-After OAuth, check that the user belongs to your organization:
+OAuth 後，檢查使用者是否屬於你的組織：
 
 ```typescript
 async function verifyOrgMembership(
@@ -334,9 +334,9 @@ if (!await verifyOrgMembership(token, "my-company")) {
 const client = createClientForUser(token);
 ```
 
-### Enterprise Managed Users (EMU)
+### 企業受控使用者（EMU）
 
-For GitHub Enterprise Managed Users, the flow is identical — EMU users authenticate through GitHub OAuth like any other user. Their enterprise policies (IP restrictions, SAML SSO) are enforced by GitHub automatically.
+對於 GitHub Enterprise Managed Users，流程相同—EMU 使用者和一般使用者一樣透過 GitHub OAuth 驗證。其企業政策（IP 限制、SAML SSO）由 GitHub 自動套用。
 
 ```typescript
 // No special SDK configuration needed for EMU
@@ -347,16 +347,16 @@ const client = new CopilotClient({
 });
 ```
 
-## Supported Token Types
+## 支援的權杖類型
 
-| Token Prefix | Source | Works? |
+| 權杖前綴 | 來源 | 可用？ |
 |-------------|--------|--------|
-| `gho_` | OAuth user access token | ✅ |
-| `ghu_` | GitHub App user access token | ✅ |
-| `github_pat_` | Fine-grained personal access token | ✅ |
-| `ghp_` | Classic personal access token | ❌ (deprecated) |
+| `gho_` | OAuth 使用者存取權杖 | ✅ |
+| `ghu_` | GitHub App 使用者存取權杖 | ✅ |
+| `github_pat_` | 細粒度 Personal Access Token | ✅ |
+| `ghp_` | 傳統 Personal Access Token | ❌（已淘汰） |
 
-## Token Lifecycle
+## 權杖生命週期
 
 ```mermaid
 flowchart LR
@@ -373,9 +373,9 @@ flowchart LR
     style E fill:#0d1117,stroke:#f0883e,color:#c9d1d9
 ```
 
-**Important:** Your application is responsible for token storage, refresh, and expiration handling. The SDK uses whatever token you provide — it doesn't manage the OAuth lifecycle.
+**重要：** 你的應用程式需要負責權杖儲存、刷新與過期處理。SDK 只會使用你提供的權杖—不會管理 OAuth 生命週期。
 
-### Token Refresh Pattern
+### 權杖刷新模式
 
 ```typescript
 async function getOrRefreshToken(userId: string): Promise<string> {
@@ -395,11 +395,11 @@ async function getOrRefreshToken(userId: string): Promise<string> {
 }
 ```
 
-## Multi-User Patterns
+## 多使用者模式
 
-### One Client Per User (Recommended)
+### 每位使用者一個用戶端（建議）
 
-Each user gets their own SDK client with their own token. This provides the strongest isolation.
+每位使用者使用自己的 SDK 用戶端與權杖。提供最佳隔離性。
 
 ```typescript
 const clients = new Map<string, CopilotClient>();
@@ -415,29 +415,29 @@ function getClientForUser(userId: string, token: string): CopilotClient {
 }
 ```
 
-### Shared CLI with Per-Request Tokens
+### 共享 CLI，按請求傳遞權杖
 
-For a lighter resource footprint, you can run a single external CLI server and pass tokens per session. See [Backend Services](./backend-services.md) for this pattern.
+若要降低資源使用量，可執行單一外部 CLI 伺服器並為每個工作階段傳入權杖。此模式請見 [後端服務](./backend-services.md)。
 
-## Limitations
+## 限制
 
-| Limitation | Details |
+| 限制 | 說明 |
 |------------|---------|
-| **Copilot subscription required** | Each user needs an active Copilot subscription |
-| **Token management is your responsibility** | Store, refresh, and handle expiration |
-| **GitHub account required** | Users must have GitHub accounts |
-| **Rate limits per user** | Subject to each user's Copilot rate limits |
+| **需要 Copilot 訂閱** | 每位使用者都需具備有效的 Copilot 訂閱 |
+| **權杖管理由你負責** | 儲存、刷新與過期處理 |
+| **需要 GitHub 帳號** | 使用者必須擁有 GitHub 帳號 |
+| **每位使用者有速率限制** | 受各使用者的 Copilot 速率限制影響 |
 
-## When to Move On
+## 何時該升級配置
 
-| Need | Next Guide |
+| 需求 | 下一個指南 |
 |------|-----------|
-| Users without GitHub accounts | [BYOK](../auth/byok.md) |
-| Run the SDK on servers | [Backend Services](./backend-services.md) |
-| Handle many concurrent users | [Scaling & Multi-Tenancy](./scaling.md) |
+| 使用者沒有 GitHub 帳號 | [BYOK](../auth/byok.md) |
+| 在伺服器上執行 SDK | [後端服務](./backend-services.md) |
+| 處理大量並行使用者 | [擴充與多租戶](./scaling.md) |
 
-## Next Steps
+## 下一步
 
-- **[Authentication docs](../auth/index.md)** — Full auth method reference
-- **[Backend Services](./backend-services.md)** — Run the SDK server-side
-- **[Scaling & Multi-Tenancy](./scaling.md)** — Handle many users at scale
+- **[驗證文件](../auth/index.md)** — 完整驗證方式參考
+- **[後端服務](./backend-services.md)** — 伺服器端執行 SDK
+- **[擴充與多租戶](./scaling.md)** — 大規模使用者處理

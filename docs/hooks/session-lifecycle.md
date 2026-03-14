@@ -1,17 +1,17 @@
-# Session Lifecycle Hooks
+# 工作階段生命週期鉤子
 
-Session lifecycle hooks let you respond to session start and end events. Use them to:
+工作階段生命週期鉤子讓你回應工作階段開始與結束事件。可用於：
 
-- Initialize context when sessions begin
-- Clean up resources when sessions end
-- Track session metrics and analytics
-- Configure session behavior dynamically
+- 在工作階段開始時初始化脈絡
+- 在工作階段結束時清理資源
+- 追蹤工作階段指標與分析
+- 動態設定工作階段行為
 
-## Session Start Hook {#session-start}
+## 工作階段開始鉤子 {#session-start}
 
-The `onSessionStart` hook is called when a session begins (new or resumed).
+當工作階段開始（新建或恢復）時，會呼叫 `onSessionStart` 鉤子。
 
-### Hook Signature
+### 鉤子簽章
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -103,25 +103,25 @@ public delegate Task<SessionStartHookOutput?> SessionStartHandler(
 
 </details>
 
-### Input
+### 輸入
 
-| Field | Type | Description |
+| 欄位 | 型別 | 說明 |
 |-------|------|-------------|
-| `timestamp` | number | Unix timestamp when the hook was triggered |
-| `cwd` | string | Current working directory |
-| `source` | `"startup"` \| `"resume"` \| `"new"` | How the session was started |
-| `initialPrompt` | string \| undefined | The initial prompt if provided |
+| `timestamp` | number | 鉤子觸發時的 Unix 時間戳 |
+| `cwd` | string | 目前工作目錄 |
+| `source` | `"startup"` \| `"resume"` \| `"new"` | 工作階段啟動方式 |
+| `initialPrompt` | string \| undefined | 初始提示（若有提供） |
 
-### Output
+### 輸出
 
-| Field | Type | Description |
+| 欄位 | 型別 | 說明 |
 |-------|------|-------------|
-| `additionalContext` | string | Context to add at session start |
-| `modifiedConfig` | object | Override session configuration |
+| `additionalContext` | string | 工作階段開始時加入的脈絡 |
+| `modifiedConfig` | object | 覆寫工作階段設定 |
 
-### Examples
+### 範例
 
-#### Add Project Context at Start
+#### 在開始時加入專案脈絡
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -172,7 +172,7 @@ session = await client.create_session({
 
 </details>
 
-#### Handle Session Resume
+#### 處理工作階段恢復
 
 ```typescript
 const session = await client.createSession({
@@ -196,7 +196,7 @@ Session resumed. Previous context:
 });
 ```
 
-#### Load User Preferences
+#### 載入使用者偏好
 
 ```typescript
 const session = await client.createSession({
@@ -226,11 +226,11 @@ const session = await client.createSession({
 
 ---
 
-## Session End Hook {#session-end}
+## 工作階段結束鉤子 {#session-end}
 
-The `onSessionEnd` hook is called when a session ends.
+當工作階段結束時，會呼叫 `onSessionEnd` 鉤子。
 
-### Hook Signature
+### 鉤子簽章
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -304,37 +304,37 @@ public delegate Task<SessionEndHookOutput?> SessionEndHandler(
 
 </details>
 
-### Input
+### 輸入
 
-| Field | Type | Description |
+| 欄位 | 型別 | 說明 |
 |-------|------|-------------|
-| `timestamp` | number | Unix timestamp when the hook was triggered |
-| `cwd` | string | Current working directory |
-| `reason` | string | Why the session ended (see below) |
-| `finalMessage` | string \| undefined | The last message from the session |
-| `error` | string \| undefined | Error message if session ended due to error |
+| `timestamp` | number | 鉤子觸發時的 Unix 時間戳 |
+| `cwd` | string | 目前工作目錄 |
+| `reason` | string | 工作階段結束原因（見下表） |
+| `finalMessage` | string \| undefined | 工作階段最後一則訊息 |
+| `error` | string \| undefined | 若因錯誤結束時的錯誤訊息 |
 
-#### End Reasons
+#### 結束原因
 
-| Reason | Description |
+| 原因 | 說明 |
 |--------|-------------|
-| `"complete"` | Session completed normally |
-| `"error"` | Session ended due to an error |
-| `"abort"` | Session was aborted by user or code |
-| `"timeout"` | Session timed out |
-| `"user_exit"` | User explicitly ended the session |
+| `"complete"` | 工作階段正常完成 |
+| `"error"` | 工作階段因錯誤結束 |
+| `"abort"` | 使用者或程式中止工作階段 |
+| `"timeout"` | 工作階段逾時 |
+| `"user_exit"` | 使用者明確結束工作階段 |
 
-### Output
+### 輸出
 
-| Field | Type | Description |
+| 欄位 | 型別 | 說明 |
 |-------|------|-------------|
-| `suppressOutput` | boolean | Suppress the final session output |
-| `cleanupActions` | string[] | List of cleanup actions to perform |
-| `sessionSummary` | string | Summary of the session for logging/analytics |
+| `suppressOutput` | boolean | 抑制最後的工作階段輸出 |
+| `cleanupActions` | string[] | 要執行的清理動作清單 |
+| `sessionSummary` | string | 用於記錄/分析的工作階段摘要 |
 
-### Examples
+### 範例
 
-#### Track Session Metrics
+#### 追蹤工作階段指標
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -400,7 +400,7 @@ session = await client.create_session({
 
 </details>
 
-#### Clean Up Resources
+#### 清理資源
 
 ```typescript
 const sessionResources = new Map<string, { tempFiles: string[] }>();
@@ -429,7 +429,7 @@ const session = await client.createSession({
 });
 ```
 
-#### Save Session State for Resume
+#### 儲存工作階段狀態以便恢復
 
 ```typescript
 const session = await client.createSession({
@@ -449,7 +449,7 @@ const session = await client.createSession({
 });
 ```
 
-#### Log Session Summary
+#### 記錄工作階段摘要
 
 ```typescript
 const sessionData: Record<string, { prompts: number; tools: number; startTime: number }> = {};
@@ -490,20 +490,20 @@ Session Summary:
 });
 ```
 
-## Best Practices
+## 最佳實務
 
-1. **Keep `onSessionStart` fast** - Users are waiting for the session to be ready.
+1. **保持 `onSessionStart` 快速** - 使用者正在等待工作階段就緒。
 
-2. **Handle all end reasons** - Don't assume sessions end cleanly; handle errors and aborts.
+2. **處理所有結束原因** - 不要假設工作階段都會正常結束，請處理錯誤與中止。
 
-3. **Clean up resources** - Use `onSessionEnd` to free any resources allocated during the session.
+3. **清理資源** - 使用 `onSessionEnd` 釋放工作階段中配置的資源。
 
-4. **Store minimal state** - If tracking session data, keep it lightweight.
+4. **保存最小狀態** - 若要追蹤工作階段資料，保持輕量即可。
 
-5. **Make cleanup idempotent** - `onSessionEnd` might not be called if the process crashes.
+5. **讓清理具冪等性** - 若行程崩潰，`onSessionEnd` 可能不會被呼叫。
 
-## See Also
+## 另請參考
 
-- [Hooks Overview](./index.md)
-- [Error Handling Hook](./error-handling.md)
-- [Debugging Guide](../troubleshooting/debugging.md)
+- [鉤子總覽](./index.md)
+- [錯誤處理鉤子](./error-handling.md)
+- [除錯指南](../troubleshooting/debugging.md)

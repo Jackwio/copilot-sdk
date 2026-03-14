@@ -1,32 +1,32 @@
-# MCP Server Debugging Guide
+# MCP 伺服器除錯指南
 
-This guide covers debugging techniques specific to MCP (Model Context Protocol) servers when using the Copilot SDK.
+本指南涵蓋在使用 Copilot SDK 時，針對 MCP（Model Context Protocol）伺服器的除錯技巧。
 
-## Table of Contents
+## 目錄
 
-- [Quick Diagnostics](#quick-diagnostics)
-- [Testing MCP Servers Independently](#testing-mcp-servers-independently)
-- [Common Issues](#common-issues)
-- [Platform-Specific Issues](#platform-specific-issues)
-- [Advanced Debugging](#advanced-debugging)
+- [快速診斷](#quick-diagnostics)
+- [獨立測試 MCP 伺服器](#testing-mcp-servers-independently)
+- [常見問題](#common-issues)
+- [平台特定問題](#platform-specific-issues)
+- [進階除錯](#advanced-debugging)
 
 ---
 
-## Quick Diagnostics
+## 快速診斷 {#quick-diagnostics}
 
-### Checklist
+### 檢查清單
 
-Before diving deep, verify these basics:
+深入排查前，先確認以下基本事項：
 
-- [ ] MCP server executable exists and is runnable
-- [ ] Command path is correct (use absolute paths when in doubt)
-- [ ] Tools are enabled (`tools: ["*"]` or specific tool names)
-- [ ] Server implements MCP protocol correctly (responds to `initialize`)
-- [ ] No firewall/antivirus blocking the process (Windows)
+- [ ] MCP 伺服器可執行且可啟動
+- [ ] 指令路徑正確（不確定時用絕對路徑）
+- [ ] 工具已啟用（`tools: ["*"]` 或指定工具名稱）
+- [ ] 伺服器正確實作 MCP 協定（會回應 `initialize`）
+- [ ] 無防火牆/防毒阻擋行程（Windows）
 
-### Enable MCP Debug Logging
+### 啟用 MCP 除錯記錄
 
-Add environment variables to your MCP server config:
+在 MCP 伺服器設定中加入環境變數：
 
 ```typescript
 mcpServers: {
@@ -45,13 +45,13 @@ mcpServers: {
 
 ---
 
-## Testing MCP Servers Independently
+## 獨立測試 MCP 伺服器 {#testing-mcp-servers-independently}
 
-Always test your MCP server outside the SDK first.
+務必先在 SDK 之外測試 MCP 伺服器。
 
-### Manual Protocol Test
+### 手動協定測試
 
-Send an `initialize` request via stdin:
+透過 stdin 送出 `initialize` 請求：
 
 ```bash
 # Unix/macOS
@@ -61,27 +61,27 @@ echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":
 '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"test","version":"1.0"}}}' | C:\path\to\your\mcp-server.exe
 ```
 
-**Expected response:**
+**預期回應：**
 ```json
 {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2024-11-05","capabilities":{"tools":{}},"serverInfo":{"name":"your-server","version":"1.0"}}}
 ```
 
-### Test Tool Listing
+### 測試工具清單
 
-After initialization, request the tools list:
+初始化後，請求工具清單：
 
 ```bash
 echo '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' | /path/to/your/mcp-server
 ```
 
-**Expected response:**
+**預期回應：**
 ```json
 {"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"my_tool","description":"Does something","inputSchema":{...}}]}}
 ```
 
-### Interactive Testing Script
+### 互動測試腳本
 
-Create a test script to interactively debug your MCP server:
+建立互動式測試腳本來除錯 MCP 伺服器：
 
 ```bash
 #!/bin/bash
@@ -102,42 +102,42 @@ echo '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'
 cat
 ```
 
-Usage:
+使用方式：
 ```bash
 ./test-mcp.sh | /path/to/mcp-server
 ```
 
 ---
 
-## Common Issues
+## 常見問題 {#common-issues}
 
-### Server Not Starting
+### 伺服器無法啟動
 
-**Symptoms:** No tools appear, no errors in logs.
+**症狀：** 沒有工具出現，記錄也沒有錯誤。
 
-**Causes & Solutions:**
+**原因與解法：**
 
-| Cause | Solution |
+| 原因 | 解法 |
 |-------|----------|
-| Wrong command path | Use absolute path: `/usr/local/bin/server` |
-| Missing executable permission | Run `chmod +x /path/to/server` |
-| Missing dependencies | Check with `ldd` (Linux) or run manually |
-| Working directory issues | Set `cwd` in config |
+| 指令路徑錯誤 | 使用絕對路徑：`/usr/local/bin/server` |
+| 缺少可執行權限 | 執行 `chmod +x /path/to/server` |
+| 依賴缺失 | 使用 `ldd`（Linux）或手動執行確認 |
+| 工作目錄問題 | 在設定中指定 `cwd` |
 
-**Debug by running manually:**
+**手動執行除錯：**
 ```bash
 # Run exactly what the SDK would run
 cd /expected/working/dir
 /path/to/command arg1 arg2
 ```
 
-### Server Starts But Tools Don't Appear
+### 伺服器啟動但工具未出現
 
-**Symptoms:** Server process runs but no tools are available.
+**症狀：** 伺服器行程在跑，但工具不可用。
 
-**Causes & Solutions:**
+**原因與解法：**
 
-1. **Tools not enabled in config:**
+1. **設定中未啟用工具：**
    ```typescript
    mcpServers: {
      "server": {
@@ -147,21 +147,21 @@ cd /expected/working/dir
    }
    ```
 
-2. **Server doesn't expose tools:**
-   - Test with `tools/list` request manually
-   - Check server implements `tools/list` method
+2. **伺服器未暴露工具：**
+   - 手動用 `tools/list` 測試
+   - 確認伺服器實作 `tools/list`
 
-3. **Initialization handshake fails:**
-   - Server must respond to `initialize` correctly
-   - Server must handle `notifications/initialized`
+3. **初始化握手失敗：**
+   - 伺服器必須正確回應 `initialize`
+   - 伺服器必須處理 `notifications/initialized`
 
-### Tools Listed But Never Called
+### 工具列出但從未被呼叫
 
-**Symptoms:** Tools appear in debug logs but model doesn't use them.
+**症狀：** 除錯記錄顯示工具存在，但模型未使用。
 
-**Causes & Solutions:**
+**原因與解法：**
 
-1. **Prompt doesn't clearly need the tool:**
+1. **提示未明確需要工具：**
    ```typescript
    // Too vague
    await session.sendAndWait({ prompt: "What's the weather?" });
@@ -172,7 +172,7 @@ cd /expected/working/dir
    });
    ```
 
-2. **Tool description unclear:**
+2. **工具描述不夠清楚：**
    ```typescript
    // Bad - model doesn't know when to use it
    { name: "do_thing", description: "Does a thing" }
@@ -181,17 +181,17 @@ cd /expected/working/dir
    { name: "get_weather", description: "Get current weather conditions for a city. Returns temperature, humidity, and conditions." }
    ```
 
-3. **Tool schema issues:**
-   - Ensure `inputSchema` is valid JSON Schema
-   - Required fields must be in `required` array
+3. **工具 schema 問題：**
+   - 確保 `inputSchema` 為有效 JSON Schema
+   - 必填欄位需在 `required` 陣列中
 
-### Timeout Errors
+### 逾時錯誤
 
-**Symptoms:** `MCP tool call timed out` errors.
+**症狀：** 出現 `MCP tool call timed out` 錯誤。
 
-**Solutions:**
+**解法：**
 
-1. **Increase timeout:**
+1. **提高逾時：**
    ```typescript
    mcpServers: {
      "slow-server": {
@@ -201,22 +201,22 @@ cd /expected/working/dir
    }
    ```
 
-2. **Optimize server performance:**
-   - Add progress logging to identify bottleneck
-   - Consider async operations
-   - Check for blocking I/O
+2. **最佳化伺服器效能：**
+   - 加入進度記錄以找出瓶頸
+   - 考慮非同步操作
+   - 檢查是否有阻塞 I/O
 
-3. **For long-running tools**, consider streaming responses if supported.
+3. **長時間工具** 可視需求使用串流回應（若支援）。
 
-### JSON-RPC Errors
+### JSON-RPC 錯誤
 
-**Symptoms:** Parse errors, invalid request errors.
+**症狀：** 解析錯誤、無效請求等。
 
-**Common causes:**
+**常見原因：**
 
-1. **Server writes to stdout incorrectly:**
-   - Debug output going to stdout instead of stderr
-   - Extra newlines or whitespace
+1. **伺服器錯誤輸出到 stdout：**
+   - 除錯輸出寫到 stdout 而非 stderr
+   - 額外換行或空白
    
    ```typescript
    // Wrong - pollutes stdout
@@ -226,21 +226,21 @@ cd /expected/working/dir
    console.error("Debug info");
    ```
 
-2. **Encoding issues:**
-   - Ensure UTF-8 encoding
-   - No BOM (Byte Order Mark)
+2. **編碼問題：**
+   - 確保 UTF-8
+   - 無 BOM（Byte Order Mark）
 
-3. **Message framing:**
-   - Each message must be a complete JSON object
-   - Newline-delimited (one message per line)
+3. **訊息框架：**
+   - 每則訊息必須是完整 JSON 物件
+   - 以換行分隔（每行一則訊息）
 
 ---
 
-## Platform-Specific Issues
+## 平台特定問題 {#platform-specific-issues}
 
 ### Windows
 
-#### .NET Console Apps / Tools
+#### .NET 主控台應用程式 / 工具
 
 <!-- docs-validate: hidden -->
 ```csharp
@@ -295,7 +295,7 @@ public static class McpDotnetConfigExample
 }
 ```
 
-#### NPX Commands
+#### NPX 指令
 
 <!-- docs-validate: hidden -->
 ```csharp
@@ -330,30 +330,30 @@ public static class McpNpxConfigExample
 }
 ```
 
-#### Path Issues
+#### 路徑問題
 
-- Use raw strings (`@"C:\path"`) or forward slashes (`"C:/path"`)
-- Avoid spaces in paths when possible
-- If spaces required, ensure proper quoting
+- 使用 raw 字串（`@"C:\path"`）或正斜線（`"C:/path"`）
+- 盡量避免路徑包含空白
+- 若不可避免，請確保正確引用
 
-#### Antivirus/Firewall
+#### 防毒/防火牆
 
-Windows Defender or other AV may block:
-- New executables
-- Processes communicating via stdin/stdout
+Windows Defender 或其他防毒可能會阻擋：
+- 新的可執行檔
+- 透過 stdin/stdout 通訊的行程
 
-**Solution:** Add exclusions for your MCP server executable.
+**解法：** 為 MCP 伺服器可執行檔加入排除。
 
 ### macOS
 
-#### Gatekeeper Blocking
+#### Gatekeeper 阻擋
 
 ```bash
 # If server is blocked
 xattr -d com.apple.quarantine /path/to/mcp-server
 ```
 
-#### Homebrew Paths
+#### Homebrew 路徑
 
 <!-- docs-validate: hidden -->
 ```typescript
@@ -380,13 +380,13 @@ mcpServers: {
 
 ### Linux
 
-#### Permission Issues
+#### 權限問題
 
 ```bash
 chmod +x /path/to/mcp-server
 ```
 
-#### Missing Shared Libraries
+#### 缺少共享函式庫
 
 ```bash
 # Check dependencies
@@ -399,11 +399,11 @@ yum install libfoo  # RHEL/CentOS
 
 ---
 
-## Advanced Debugging
+## 進階除錯 {#advanced-debugging}
 
-### Capture All MCP Traffic
+### 擷取所有 MCP 流量
 
-Create a wrapper script to log all communication:
+建立封裝腳本以記錄所有通訊：
 
 ```bash
 #!/bin/bash
@@ -422,7 +422,7 @@ echo "=========================" >> "$LOG"
 tee -a "$LOG" | "$ACTUAL_SERVER" "$@" 2>> "$LOG" | tee -a "$LOG"
 ```
 
-Use it:
+使用方式：
 ```typescript
 mcpServers: {
   "debug-server": {
@@ -432,47 +432,47 @@ mcpServers: {
 }
 ```
 
-### Inspect with MCP Inspector
+### 使用 MCP Inspector
 
-Use the official MCP Inspector tool:
+使用官方 MCP Inspector 工具：
 
 ```bash
 npx @modelcontextprotocol/inspector /path/to/your/mcp-server
 ```
 
-This provides a web UI to:
-- Send test requests
-- View responses
-- Inspect tool schemas
+它提供 Web UI 以便：
+- 發送測試請求
+- 檢視回應
+- 檢查工具 schema
 
-### Protocol Version Mismatches
+### 協定版本不相容
 
-Check your server supports the protocol version the SDK uses:
+確認伺服器支援 SDK 使用的協定版本：
 
 ```json
 // In initialize response, check protocolVersion
 {"result":{"protocolVersion":"2024-11-05",...}}
 ```
 
-If versions don't match, update your MCP server library.
+若版本不一致，請更新 MCP 伺服器函式庫。
 
 ---
 
-## Debugging Checklist
+## 除錯檢查清單
 
-When opening an issue or asking for help, collect:
+開 issue 或求助時，請蒐集：
 
-- [ ] SDK language and version
-- [ ] CLI version (`copilot --version`)
-- [ ] MCP server type (Node.js, Python, .NET, Go, etc.)
-- [ ] Full MCP server configuration (redact secrets)
-- [ ] Result of manual `initialize` test
-- [ ] Result of manual `tools/list` test  
-- [ ] Debug logs from SDK
-- [ ] Any error messages
+- [ ] SDK 語言與版本
+- [ ] CLI 版本（`copilot --version`）
+- [ ] MCP 伺服器類型（Node.js、Python、.NET、Go 等）
+- [ ] 完整 MCP 伺服器設定（遮蔽機密）
+- [ ] 手動 `initialize` 測試結果
+- [ ] 手動 `tools/list` 測試結果  
+- [ ] SDK 除錯記錄
+- [ ] 任何錯誤訊息
 
-## See Also
+## 另請參考
 
-- [MCP Overview](../features/mcp.md) - Configuration and setup
-- [General Debugging Guide](./debugging.md) - SDK-wide debugging
-- [MCP Specification](https://modelcontextprotocol.io/) - Official protocol docs
+- [MCP 概覽](../features/mcp.md) - 設定與部署
+- [一般除錯指南](./debugging.md) - SDK 整體除錯
+- [MCP 規格](https://modelcontextprotocol.io/) - 官方協定文件

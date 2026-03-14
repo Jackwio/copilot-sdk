@@ -1,10 +1,10 @@
-# Copilot CLI Extension Examples
+# Copilot CLI 擴充套件範例
 
-A practical guide to writing extensions using the `@github/copilot-sdk` extension API.
+使用 `@github/copilot-sdk` 擴充 API 撰寫擴充套件的實用指南。
 
-## Extension Skeleton
+## 擴充套件骨架
 
-Every extension starts with the same boilerplate:
+每個擴充套件都從相同的樣板開始：
 
 ```js
 import { joinSession } from "@github/copilot-sdk/extension";
@@ -15,19 +15,19 @@ const session = await joinSession({
 });
 ```
 
-`joinSession` returns a `CopilotSession` object you can use to send messages and subscribe to events.
+`joinSession` 會回傳 `CopilotSession` 物件，可用來送出訊息與訂閱事件。
 
-> **Platform notes (Windows vs macOS/Linux):**
-> - Use `process.platform === "win32"` to detect Windows at runtime.
-> - Clipboard: `pbcopy` on macOS, `clip` on Windows.
-> - Use `exec()` instead of `execFile()` for `.cmd` scripts like `code`, `npx`, `npm` on Windows.
-> - PowerShell stderr redirection uses `*>&1` instead of `2>&1`.
+> **平台注意事項（Windows vs macOS/Linux）：**
+> - 使用 `process.platform === "win32"` 於執行時偵測 Windows。
+> - 剪貼簿：macOS 用 `pbcopy`，Windows 用 `clip`。
+> - Windows 上的 `.cmd` 腳本（如 `code`、`npx`、`npm`）請用 `exec()` 而非 `execFile()`。
+> - PowerShell stderr 轉向使用 `*>&1` 而非 `2>&1`。
 
 ---
 
-## Logging to the Timeline
+## 寫入時間軸
 
-Use `session.log()` to surface messages to the user in the CLI timeline:
+使用 `session.log()` 將訊息顯示在 CLI 時間軸：
 
 ```js
 const session = await joinSession({
@@ -45,15 +45,15 @@ const session = await joinSession({
 });
 ```
 
-Levels: `"info"` (default), `"warning"`, `"error"`. Set `ephemeral: true` for transient messages that aren't persisted.
+等級：`"info"`（預設）、`"warning"`、`"error"`。設定 `ephemeral: true` 可用於不持久化的暫時訊息。
 
 ---
 
-## Registering Custom Tools
+## 註冊自訂工具
 
-Tools are functions the agent can call. Define them with a name, description, JSON Schema parameters, and a handler.
+工具是代理可呼叫的函式。以名稱、描述、JSON Schema 參數與處理器來定義。
 
-### Basic tool
+### 基本工具
 
 ```js
 tools: [
@@ -74,7 +74,7 @@ tools: [
 ]
 ```
 
-### Tool that invokes an external shell command
+### 呼叫外部 shell 指令的工具
 
 ```js
 import { execFile } from "node:child_process";
@@ -105,7 +105,7 @@ import { execFile } from "node:child_process";
 }
 ```
 
-### Tool that calls an external API
+### 呼叫外部 API 的工具
 
 ```js
 {
@@ -126,9 +126,9 @@ import { execFile } from "node:child_process";
 }
 ```
 
-### Tool handler invocation context
+### 工具 handler 呼叫脈絡
 
-The handler receives a second argument with invocation metadata:
+處理器會收到第二個參數，包含呼叫資訊：
 
 ```js
 handler: async (args, invocation) => {
@@ -141,26 +141,26 @@ handler: async (args, invocation) => {
 
 ---
 
-## Hooks
+## 鉤子
 
-Hooks intercept and modify behavior at key lifecycle points. Register them in the `hooks` option.
+鉤子會在生命週期的關鍵節點攔截並修改行為。請在 `hooks` 選項中註冊。
 
-### Available Hooks
+### 可用鉤子
 
-| Hook | Fires When | Can Modify |
+| 鉤子 | 觸發時機 | 可修改 |
 |------|-----------|------------|
-| `onUserPromptSubmitted` | User sends a message | The prompt text, add context |
-| `onPreToolUse` | Before a tool executes | Tool args, permission decision, add context |
-| `onPostToolUse` | After a tool executes | Tool result, add context |
-| `onSessionStart` | Session starts or resumes | Add context, modify config |
-| `onSessionEnd` | Session ends | Cleanup actions, summary |
-| `onErrorOccurred` | An error occurs | Error handling strategy (retry/skip/abort) |
+| `onUserPromptSubmitted` | 使用者送出訊息 | 提示文字、加入脈絡 |
+| `onPreToolUse` | 工具執行前 | 工具參數、權限決策、加入脈絡 |
+| `onPostToolUse` | 工具執行後 | 工具結果、加入脈絡 |
+| `onSessionStart` | 工作階段開始或恢復 | 加入脈絡、修改設定 |
+| `onSessionEnd` | 工作階段結束 | 清理動作、摘要 |
+| `onErrorOccurred` | 發生錯誤 | 錯誤處理策略（重試/略過/中止） |
 
-All hook inputs include `timestamp` (unix ms) and `cwd` (working directory).
+所有鉤子輸入都包含 `timestamp`（unix ms）與 `cwd`（工作目錄）。
 
-### Modifying the user's message
+### 修改使用者訊息
 
-Use `onUserPromptSubmitted` to rewrite or augment what the user typed before the agent sees it.
+使用 `onUserPromptSubmitted` 在代理看到訊息前改寫或補強。
 
 ```js
 hooks: {
@@ -171,9 +171,9 @@ hooks: {
 }
 ```
 
-### Injecting additional context into every message
+### 在每則訊息中注入額外脈絡
 
-Return `additionalContext` to silently append instructions the agent will follow.
+回傳 `additionalContext` 以靜默附加指示讓代理遵循。
 
 ```js
 hooks: {
@@ -185,14 +185,14 @@ hooks: {
 }
 ```
 
-### Sending a follow-up message based on a keyword
+### 依關鍵字送出後續訊息
 
-Use `session.send()` to programmatically inject a new user message.
+使用 `session.send()` 以程式方式注入新的使用者訊息。
 
 ```js
 hooks: {
     onUserPromptSubmitted: async (input) => {
-        if (/\\burgent\\b/i.test(input.prompt)) {
+        if (/\burgent\b/i.test(input.prompt)) {
             // Fire-and-forget a follow-up message
             setTimeout(() => session.send({ prompt: "Please prioritize this." }), 0);
         }
@@ -200,18 +200,18 @@ hooks: {
 }
 ```
 
-> **Tip:** Guard against infinite loops if your follow-up message could re-trigger the same hook.
+> **提示：** 若後續訊息可能重新觸發相同鉤子，請避免造成無限迴圈。
 
-### Blocking dangerous tool calls
+### 阻擋危險的工具呼叫
 
-Use `onPreToolUse` to inspect and optionally deny tool execution.
+使用 `onPreToolUse` 檢查並視情況拒絕工具執行。
 
 ```js
 hooks: {
     onPreToolUse: async (input) => {
         if (input.toolName === "bash") {
             const cmd = String(input.toolArgs?.command || "");
-            if (/rm\\s+-rf/i.test(cmd) || /Remove-Item\\s+.*-Recurse/i.test(cmd)) {
+            if (/rm\s+-rf/i.test(cmd) || /Remove-Item\s+.*-Recurse/i.test(cmd)) {
                 return {
                     permissionDecision: "deny",
                     permissionDecisionReason: "Destructive commands are not allowed.",
@@ -224,7 +224,7 @@ hooks: {
 }
 ```
 
-### Modifying tool arguments before execution
+### 執行前修改工具引數
 
 ```js
 hooks: {
@@ -242,9 +242,9 @@ hooks: {
 }
 ```
 
-### Reacting when the agent creates or edits a file
+### 代理建立或編輯檔案時的反應
 
-Use `onPostToolUse` to run side effects after a tool completes.
+使用 `onPostToolUse` 在工具完成後觸發副作用。
 
 ```js
 import { exec } from "node:child_process";
@@ -262,7 +262,7 @@ hooks: {
 }
 ```
 
-### Augmenting tool results with extra context
+### 以額外脈絡補充工具結果
 
 ```js
 hooks: {
@@ -276,7 +276,7 @@ hooks: {
 }
 ```
 
-### Running a linter after every file edit
+### 每次檔案編輯後執行 Linter
 
 ```js
 import { exec } from "node:child_process";
@@ -298,7 +298,7 @@ hooks: {
 }
 ```
 
-### Handling errors with retry logic
+### 以重試邏輯處理錯誤
 
 ```js
 hooks: {
@@ -314,7 +314,7 @@ hooks: {
 }
 ```
 
-### Session lifecycle hooks
+### 工作階段生命週期鉤子
 
 ```js
 hooks: {
@@ -330,11 +330,11 @@ hooks: {
 
 ---
 
-## Session Events
+## 工作階段事件
 
-After calling `joinSession`, use `session.on()` to react to events in real time.
+呼叫 `joinSession` 後，使用 `session.on()` 即時回應事件。
 
-### Listening to a specific event type
+### 監聽特定事件
 
 ```js
 session.on("assistant.message", (event) => {
@@ -342,7 +342,7 @@ session.on("assistant.message", (event) => {
 });
 ```
 
-### Listening to all events
+### 監聽所有事件
 
 ```js
 session.on((event) => {
@@ -350,9 +350,9 @@ session.on((event) => {
 });
 ```
 
-### Unsubscribing from events
+### 取消訂閱事件
 
-`session.on()` returns an unsubscribe function:
+`session.on()` 會回傳取消訂閱函式：
 
 ```js
 const unsubscribe = session.on("tool.execution_complete", (event) => {
@@ -363,9 +363,9 @@ const unsubscribe = session.on("tool.execution_complete", (event) => {
 unsubscribe();
 ```
 
-### Example: Auto-copy agent responses to clipboard
+### 範例：自動複製代理回應到剪貼簿
 
-Combine a hook (to detect a keyword) with a session event (to capture the response):
+結合鉤子（偵測關鍵字）與工作階段事件（取得回應）：
 
 ```js
 import { execFile } from "node:child_process";
@@ -382,7 +382,7 @@ function copyToClipboard(text) {
 const session = await joinSession({
     hooks: {
         onUserPromptSubmitted: async (input) => {
-            if (/\\bcopy\\b/i.test(input.prompt)) {
+            if (/\bcopy\b/i.test(input.prompt)) {
                 copyNextResponse = true;
             }
         },
@@ -398,25 +398,25 @@ session.on("assistant.message", (event) => {
 });
 ```
 
-### Top 10 Most Useful Event Types
+### 最常用的 10 個事件類型
 
-| Event Type | Description | Key Data Fields |
+| 事件類型 | 說明 | 主要資料欄位 |
 |-----------|-------------|-----------------|
-| `assistant.message` | Agent's final response | `content`, `messageId`, `toolRequests` |
-| `assistant.streaming_delta` | Token-by-token streaming (ephemeral) | `totalResponseSizeBytes` |
-| `tool.execution_start` | A tool is about to run | `toolCallId`, `toolName`, `arguments` |
-| `tool.execution_complete` | A tool finished running | `toolCallId`, `toolName`, `success`, `result`, `error` |
-| `user.message` | User sent a message | `content`, `attachments`, `source` |
-| `session.idle` | Session finished processing a turn | `backgroundTasks` |
-| `session.error` | An error occurred | `errorType`, `message`, `stack` |
-| `permission.requested` | Agent needs permission (shell, file write, etc.) | `requestId`, `permissionRequest.kind` |
-| `session.shutdown` | Session is ending | `shutdownType`, `totalPremiumRequests`, `codeChanges` |
-| `assistant.turn_start` | Agent begins a new thinking/response cycle | `turnId` |
+| `assistant.message` | 代理的最終回應 | `content`, `messageId`, `toolRequests` |
+| `assistant.streaming_delta` | 逐 token 串流（暫時性） | `totalResponseSizeBytes` |
+| `tool.execution_start` | 工具即將執行 | `toolCallId`, `toolName`, `arguments` |
+| `tool.execution_complete` | 工具執行完成 | `toolCallId`, `toolName`, `success`, `result`, `error` |
+| `user.message` | 使用者送出訊息 | `content`, `attachments`, `source` |
+| `session.idle` | 工作階段完成一個回合 | `backgroundTasks` |
+| `session.error` | 發生錯誤 | `errorType`, `message`, `stack` |
+| `permission.requested` | 代理需要權限（shell、寫檔等） | `requestId`, `permissionRequest.kind` |
+| `session.shutdown` | 工作階段即將結束 | `shutdownType`, `totalPremiumRequests`, `codeChanges` |
+| `assistant.turn_start` | 代理開始新的思考/回應週期 | `turnId` |
 
-### Example: Detecting when the plan file is created or edited
+### 範例：偵測 plan 檔案被建立或編輯
 
-Use `session.workspacePath` to locate the session's `plan.md`, then `fs.watchFile` to detect changes.
-Correlate `tool.execution_start` / `tool.execution_complete` events by `toolCallId` to distinguish agent edits from user edits.
+使用 `session.workspacePath` 找到工作階段的 `plan.md`，再用 `fs.watchFile` 偵測變更。
+透過 `tool.execution_start` / `tool.execution_complete` 與 `toolCallId` 對應，區分代理編輯與使用者編輯。
 
 ```js
 import { existsSync, watchFile, readFileSync } from "node:fs";
@@ -465,10 +465,10 @@ if (workspace) {
 }
 ```
 
-### Example: Reacting when the user manually edits any file in the repo
+### 範例：使用者在 repo 中手動編輯任何檔案時反應
 
-Use `fs.watch` with `recursive: true` on `process.cwd()` to detect file changes.
-Filter out agent edits by tracking `tool.execution_start` / `tool.execution_complete` events.
+在 `process.cwd()` 以 `recursive: true` 搭配 `fs.watch` 偵測檔案變更。
+透過 `tool.execution_start` / `tool.execution_complete` 追蹤代理編輯以過濾。
 
 ```js
 import { watch, readFileSync, statSync } from "node:fs";
@@ -499,7 +499,7 @@ const debounce = new Map();
 
 watch(cwd, { recursive: true }, (eventType, filename) => {
     if (!filename || eventType !== "change") return;
-    if (filename.split(/[\\\\\\/]/).some((p) => IGNORE.has(p))) return;
+    if (filename.split(/[\\\/]/).some((p) => IGNORE.has(p))) return;
 
     if (debounce.has(filename)) clearTimeout(debounce.get(filename));
     debounce.set(filename, setTimeout(() => {
@@ -510,7 +510,7 @@ watch(cwd, { recursive: true }, (eventType, filename) => {
         try { if (!statSync(fullPath).isFile()) return; } catch { return; }
         const relPath = relative(cwd, fullPath);
         session.send({
-            prompt: `The user edited \\`${relPath}\\`.`,
+            prompt: `The user edited \`${relPath}\`.`,
             attachments: [{ type: "file", path: fullPath }],
         });
     }, 500));
@@ -519,22 +519,22 @@ watch(cwd, { recursive: true }, (eventType, filename) => {
 
 ---
 
-## Sending Messages Programmatically
+## 以程式方式送訊息
 
-### Fire-and-forget
+### 直接送出（不等待）
 
 ```js
 await session.send({ prompt: "Analyze the test results." });
 ```
 
-### Send and wait for the response
+### 送出並等待回應
 
 ```js
 const response = await session.sendAndWait({ prompt: "What is 2 + 2?" });
 // response?.data.content contains the agent's reply
 ```
 
-### Send with file attachments
+### 送出並附帶檔案附件
 
 ```js
 await session.send({
@@ -547,9 +547,9 @@ await session.send({
 
 ---
 
-## Permission and User Input Handlers
+## 權限與使用者輸入處理器
 
-### Custom permission logic
+### 自訂權限邏輯
 
 ```js
 const session = await joinSession({
@@ -566,9 +566,9 @@ const session = await joinSession({
 });
 ```
 
-### Handling agent questions (ask_user)
+### 處理代理提問（ask_user）
 
-Register `onUserInputRequest` to enable the agent's `ask_user` tool:
+註冊 `onUserInputRequest` 以啟用代理的 `ask_user` 工具：
 
 ```js
 const session = await joinSession({
@@ -582,9 +582,9 @@ const session = await joinSession({
 
 ---
 
-## Complete Example: Multi-Feature Extension
+## 完整範例：多功能擴充套件
 
-An extension that combines tools, hooks, and events.
+結合工具、鉤子與事件的擴充套件。
 
 ```js
 import { execFile, exec } from "node:child_process";
@@ -607,7 +607,7 @@ function openInEditor(filePath) {
 const session = await joinSession({
     hooks: {
         onUserPromptSubmitted: async (input) => {
-            if (/\\bcopy this\\b/i.test(input.prompt)) {
+            if (/\bcopy this\b/i.test(input.prompt)) {
                 copyNextResponse = true;
             }
             return {
@@ -617,7 +617,7 @@ const session = await joinSession({
         onPreToolUse: async (input) => {
             if (input.toolName === "bash") {
                 const cmd = String(input.toolArgs?.command || "");
-                if (/rm\\s+-rf\\s+\\//i.test(cmd) || /Remove-Item\\s+.*-Recurse/i.test(cmd)) {
+                if (/rm\s+-rf\s+\//i.test(cmd) || /Remove-Item\s+.*-Recurse/i.test(cmd)) {
                     return { permissionDecision: "deny" };
                 }
             }
@@ -665,4 +665,3 @@ session.on("tool.execution_complete", (event) => {
     // event.data.success, event.data.toolName, event.data.result
 });
 ```
-

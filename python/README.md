@@ -1,10 +1,10 @@
-# Copilot Python SDK
+# Copilot Python SDK（Python 版）
 
-Python SDK for programmatic control of GitHub Copilot CLI via JSON-RPC.
+透過 JSON-RPC 以程式方式控制 GitHub Copilot CLI 的 Python SDK。
 
-> **Note:** This SDK is in technical preview and may change in breaking ways.
+> **注意：** 此 SDK 為技術預覽，可能會有破壞性變更。
 
-## Installation
+## 安裝
 
 ```bash
 pip install -e ".[dev]"
@@ -12,16 +12,16 @@ pip install -e ".[dev]"
 uv pip install -e ".[dev]"
 ```
 
-## Run the Sample
+## 執行範例
 
-Try the interactive chat sample (from the repo root):
+試試互動式聊天範例（從 repo 根目錄執行）：
 
 ```bash
 cd python/samples
 python chat.py
 ```
 
-## Quick Start
+## 快速開始
 
 ```python
 import asyncio
@@ -57,7 +57,7 @@ async def main():
 asyncio.run(main())
 ```
 
-Sessions also support the `async with` context manager pattern for automatic cleanup:
+工作階段也支援 `async with` 內容管理器模式，方便自動清理：
 
 ```python
 async with await client.create_session({"model": "gpt-5"}) as session:
@@ -65,16 +65,16 @@ async with await client.create_session({"model": "gpt-5"}) as session:
     # session is automatically disconnected when leaving the block
 ```
 
-## Features
+## 功能
 
-- ✅ Full JSON-RPC protocol support
-- ✅ stdio and TCP transports
-- ✅ Real-time streaming events
-- ✅ Session history with `get_messages()`
-- ✅ Type hints throughout
-- ✅ Async/await native
+- ✅ 完整支援 JSON-RPC 協定
+- ✅ stdio 與 TCP 傳輸
+- ✅ 即時串流事件
+- ✅ 透過 `get_messages()` 取得工作階段歷史
+- ✅ 全面型別提示
+- ✅ 原生 async/await
 
-## API Reference
+## API 參考
 
 ### CopilotClient
 
@@ -106,7 +106,7 @@ from copilot import CopilotClient, ExternalServerConfig
 client = CopilotClient(ExternalServerConfig(url="localhost:3000"))
 ```
 
-**CopilotClient Constructor:**
+**CopilotClient 建構子：**
 
 ```python
 CopilotClient(
@@ -117,37 +117,37 @@ CopilotClient(
 )
 ```
 
-**SubprocessConfig** — spawn a local CLI process:
+**SubprocessConfig** — 啟動本機 CLI 行程：
 
-- `cli_path` (str | None): Path to CLI executable (default: bundled binary)
-- `cli_args` (list[str]): Extra arguments for the CLI executable
-- `cwd` (str | None): Working directory for CLI process (default: current dir)
-- `use_stdio` (bool): Use stdio transport instead of TCP (default: True)
-- `port` (int): Server port for TCP mode (default: 0 for random)
-- `log_level` (str): Log level (default: "info")
-- `env` (dict | None): Environment variables for the CLI process
-- `github_token` (str | None): GitHub token for authentication. When provided, takes priority over other auth methods.
-- `use_logged_in_user` (bool | None): Whether to use logged-in user for authentication (default: True, but False when `github_token` is provided).
-- `telemetry` (dict | None): OpenTelemetry configuration for the CLI process. Providing this enables telemetry — no separate flag needed. See [Telemetry](#telemetry) below.
+- `cli_path` (str | None): CLI 可執行檔路徑（預設：內建二進位檔）
+- `cli_args` (list[str]): CLI 可執行檔的額外參數
+- `cwd` (str | None): CLI 行程工作目錄（預設：目前目錄）
+- `use_stdio` (bool): 使用 stdio 傳輸而非 TCP（預設：True）
+- `port` (int): TCP 模式的伺服器埠號（預設：0 表示隨機）
+- `log_level` (str): 記錄層級（預設："info"）
+- `env` (dict | None): CLI 行程環境變數
+- `github_token` (str | None): 驗證用 GitHub 權杖。提供時會優先於其他驗證方式。
+- `use_logged_in_user` (bool | None): 是否使用已登入使用者進行驗證（預設：True，但提供 `github_token` 時為 False）。
+- `telemetry` (dict | None): CLI 行程的 OpenTelemetry 設定。提供後會啟用遙測—不需要額外旗標。詳見下方 [遙測](#遙測)。
 
-**ExternalServerConfig** — connect to an existing CLI server:
+**ExternalServerConfig** — 連線至既有 CLI 伺服器：
 
-- `url` (str): Server URL (e.g., `"localhost:8080"`, `"http://127.0.0.1:9000"`, or just `"8080"`).
+- `url` (str): 伺服器 URL（例如：`"localhost:8080"`、`"http://127.0.0.1:9000"` 或僅 `"8080"`）。
 
-**SessionConfig Options (for `create_session`):**
+**SessionConfig 選項（用於 `create_session`）：**
 
-- `model` (str): Model to use ("gpt-5", "claude-sonnet-4.5", etc.). **Required when using custom provider.**
-- `reasoning_effort` (str): Reasoning effort level for models that support it ("low", "medium", "high", "xhigh"). Use `list_models()` to check which models support this option.
-- `session_id` (str): Custom session ID
-- `tools` (list): Custom tools exposed to the CLI
-- `system_message` (dict): System message configuration
-- `streaming` (bool): Enable streaming delta events
-- `provider` (dict): Custom API provider configuration (BYOK). See [Custom Providers](#custom-providers) section.
-- `infinite_sessions` (dict): Automatic context compaction configuration
-- `on_user_input_request` (callable): Handler for user input requests from the agent (enables ask_user tool). See [User Input Requests](#user-input-requests) section.
-- `hooks` (dict): Hook handlers for session lifecycle events. See [Session Hooks](#session-hooks) section.
+- `model` (str): 使用的模型（"gpt-5"、"claude-sonnet-4.5" 等）。**使用自訂供應商時為必填。**
+- `reasoning_effort` (str): 支援此選項的模型之推理強度（"low"、"medium"、"high"、"xhigh"）。可用 `list_models()` 檢查支援情況。
+- `session_id` (str): 自訂工作階段 ID
+- `tools` (list): 暴露給 CLI 的自訂工具
+- `system_message` (dict): 系統訊息設定
+- `streaming` (bool): 啟用串流 delta 事件
+- `provider` (dict): 自訂 API 供應商設定（BYOK）。見 [自訂供應商](#自訂供應商) 章節。
+- `infinite_sessions` (dict): 自動脈絡壓縮設定
+- `on_user_input_request` (callable): 代理程式要求使用者輸入時的處理器（啟用 ask_user 工具）。見 [使用者輸入請求](#使用者輸入請求) 章節。
+- `hooks` (dict): 工作階段生命週期事件的鉤子處理器。見 [工作階段鉤子](#工作階段鉤子) 章節。
 
-**Session Lifecycle Methods:**
+**工作階段生命週期方法：**
 
 ```python
 # Get the session currently displayed in TUI (TUI+server mode only)
@@ -169,16 +169,16 @@ unsubscribe = client.on("session.foreground", lambda e: print(f"Foreground: {e.s
 unsubscribe()
 ```
 
-**Lifecycle Event Types:**
-- `session.created` - A new session was created
-- `session.deleted` - A session was deleted
-- `session.updated` - A session was updated
-- `session.foreground` - A session became the foreground session in TUI
-- `session.background` - A session is no longer the foreground session
+**生命週期事件類型：**
+- `session.created` - 建立了新的工作階段
+- `session.deleted` - 工作階段已刪除
+- `session.updated` - 工作階段已更新
+- `session.foreground` - 工作階段成為 TUI 前景工作階段
+- `session.background` - 工作階段不再是前景工作階段
 
-### Tools
+### 工具
 
-Define tools with automatic JSON schema generation using the `@define_tool` decorator and Pydantic models:
+使用 `@define_tool` 裝飾器與 Pydantic 模型定義工具，並自動產生 JSON schema：
 
 ```python
 from pydantic import BaseModel, Field
@@ -198,11 +198,11 @@ session = await client.create_session({
 })
 ```
 
-> **Note:** When using `from __future__ import annotations`, define Pydantic models at module level (not inside functions).
+> **注意：** 使用 `from __future__ import annotations` 時，請在模組層級定義 Pydantic 模型（不要放在函式內）。
 
-**Low-level API (without Pydantic):**
+**低階 API（不使用 Pydantic）：**
 
-For users who prefer manual schema definition:
+若你偏好手動定義 schema：
 
 ```python
 from copilot import CopilotClient, Tool
@@ -235,11 +235,11 @@ session = await client.create_session({
 })
 ```
 
-The SDK automatically handles `tool.call`, executes your handler (sync or async), and responds with the final result when the tool completes.
+SDK 會自動處理 `tool.call`、執行你的處理器（同步或非同步），並在工具完成時回應最終結果。
 
-#### Overriding Built-in Tools
+#### 覆寫內建工具
 
-If you register a tool with the same name as a built-in CLI tool (e.g. `edit_file`, `read_file`), the SDK will throw an error unless you explicitly opt in by setting `overrides_built_in_tool=True`. This flag signals that you intend to replace the built-in tool with your custom implementation.
+如果你註冊的工具與 CLI 內建工具同名（例如 `edit_file`、`read_file`），SDK 會拋出錯誤，除非你明確設定 `overrides_built_in_tool=True`。此旗標表示你要用自訂實作取代內建工具。
 
 ```python
 class EditFileParams(BaseModel):
@@ -251,9 +251,9 @@ async def edit_file(params: EditFileParams) -> str:
     # your logic
 ```
 
-#### Skipping Permission Prompts
+#### 跳過權限提示
 
-Set `skip_permission=True` on a tool definition to allow it to execute without triggering a permission prompt:
+在工具定義中設定 `skip_permission=True`，可讓工具在不觸發權限提示的情況下執行：
 
 ```python
 @define_tool(name="safe_lookup", description="A read-only lookup that needs no confirmation", skip_permission=True)
@@ -261,9 +261,9 @@ async def safe_lookup(params: LookupParams) -> str:
     # your logic
 ```
 
-## Image Support
+## 影像支援
 
-The SDK supports image attachments via the `attachments` parameter. You can attach images by providing their file path:
+SDK 透過 `attachments` 參數支援影像附件。你可以提供檔案路徑來附加影像：
 
 ```python
 await session.send({
@@ -277,15 +277,15 @@ await session.send({
 })
 ```
 
-Supported image formats include JPG, PNG, GIF, and other common image types. The agent's `view` tool can also read images directly from the filesystem, so you can also ask questions like:
+支援 JPG、PNG、GIF 等常見影像格式。代理程式的 `view` 工具也可以直接從檔案系統讀取影像，因此你也可以提問：
 
 ```python
 await session.send({"prompt": "What does the most recent jpg in this directory portray?"})
 ```
 
-## Streaming
+## 串流
 
-Enable streaming to receive assistant response chunks as they're generated:
+啟用串流可在產生回應時收到助手分段內容：
 
 ```python
 import asyncio
@@ -334,18 +334,18 @@ async def main():
 asyncio.run(main())
 ```
 
-When `streaming=True`:
+當 `streaming=True`：
 
-- `assistant.message_delta` events are sent with `delta_content` containing incremental text
-- `assistant.reasoning_delta` events are sent with `delta_content` for reasoning/chain-of-thought (model-dependent)
-- Accumulate `delta_content` values to build the full response progressively
-- The final `assistant.message` and `assistant.reasoning` events contain the complete content
+- `assistant.message_delta` 事件會包含逐步文字的 `delta_content`
+- `assistant.reasoning_delta` 事件會包含推理/思維鏈的 `delta_content`（視模型而定）
+- 逐步累積 `delta_content` 以建立完整回應
+- 最終的 `assistant.message` 與 `assistant.reasoning` 事件會包含完整內容
 
-Note: `assistant.message` and `assistant.reasoning` (final events) are always sent regardless of streaming setting.
+注意：`assistant.message` 與 `assistant.reasoning`（最終事件）會不論串流設定皆送出。
 
-## Infinite Sessions
+## 無限工作階段
 
-By default, sessions use **infinite sessions** which automatically manage context window limits through background compaction and persist state to a workspace directory.
+預設情況下，工作階段使用 **無限工作階段**，透過背景壓縮自動管理脈絡視窗限制，並將狀態持久化到工作區目錄。
 
 ```python
 # Default: infinite sessions enabled with default thresholds
@@ -372,25 +372,25 @@ session = await client.create_session({
 })
 ```
 
-When enabled, sessions emit compaction events:
+啟用後，工作階段會發出壓縮事件：
 
-- `session.compaction_start` - Background compaction started
-- `session.compaction_complete` - Compaction finished (includes token counts)
+- `session.compaction_start` - 開始背景壓縮
+- `session.compaction_complete` - 壓縮完成（包含權杖數）
 
-## Custom Providers
+## 自訂供應商
 
-The SDK supports custom OpenAI-compatible API providers (BYOK - Bring Your Own Key), including local providers like Ollama. When using a custom provider, you must specify the `model` explicitly.
+SDK 支援 OpenAI 相容的自訂 API 供應商（BYOK - Bring Your Own Key），包含像 Ollama 這類本地供應商。使用自訂供應商時，必須明確指定 `model`。
 
-**ProviderConfig fields:**
+**ProviderConfig 欄位：**
 
-- `type` (str): Provider type - `"openai"`, `"azure"`, or `"anthropic"` (default: `"openai"`)
-- `base_url` (str): API endpoint URL (required)
-- `api_key` (str): API key (optional for local providers like Ollama)
-- `bearer_token` (str): Bearer token for authentication (takes precedence over `api_key`)
-- `wire_api` (str): API format for OpenAI/Azure - `"completions"` or `"responses"` (default: `"completions"`)
-- `azure` (dict): Azure-specific options with `api_version` (default: `"2024-10-21"`)
+- `type` (str): 供應商類型 - `"openai"`、`"azure"` 或 `"anthropic"`（預設：`"openai"`）
+- `base_url` (str): API endpoint URL（必填）
+- `api_key` (str): API 金鑰（像 Ollama 這類本地供應商可不提供）
+- `bearer_token` (str): 驗證用 Bearer token（優先於 `api_key`）
+- `wire_api` (str): OpenAI/Azure 的 API 格式 - `"completions"` 或 `"responses"`（預設：`"completions"`）
+- `azure` (dict): Azure 專屬選項，含 `api_version`（預設：`"2024-10-21"`）
 
-**Example with Ollama:**
+**Ollama 範例：**
 
 ```python
 session = await client.create_session({
@@ -405,7 +405,7 @@ session = await client.create_session({
 await session.send({"prompt": "Hello!"})
 ```
 
-**Example with custom OpenAI-compatible API:**
+**自訂 OpenAI 相容 API 範例：**
 
 ```python
 import os
@@ -420,7 +420,7 @@ session = await client.create_session({
 })
 ```
 
-**Example with Azure OpenAI:**
+**Azure OpenAI 範例：**
 
 ```python
 import os
@@ -438,14 +438,14 @@ session = await client.create_session({
 })
 ```
 
-> **Important notes:**
-> - When using a custom provider, the `model` parameter is **required**. The SDK will throw an error if no model is specified.
-> - For Azure OpenAI endpoints (`*.openai.azure.com`), you **must** use `type: "azure"`, not `type: "openai"`.
-> - The `base_url` should be just the host (e.g., `https://my-resource.openai.azure.com`). Do **not** include `/openai/v1` in the URL - the SDK handles path construction automatically.
+> **重要說明：**
+> - 使用自訂供應商時，`model` 參數 **必填**。若未指定模型，SDK 會拋出錯誤。
+> - Azure OpenAI endpoint（`*.openai.azure.com`）**必須** 使用 `type: "azure"`，不可使用 `type: "openai"`。
+> - `base_url` 應只包含主機（例如 `https://my-resource.openai.azure.com`）。**不要** 在 URL 中加入 `/openai/v1` — SDK 會自動處理路徑建構。
 
-## Telemetry
+## 遙測
 
-The SDK supports OpenTelemetry for distributed tracing. Provide a `telemetry` config to enable trace export and automatic W3C Trace Context propagation.
+SDK 支援 OpenTelemetry 進行分散式追蹤。提供 `telemetry` 設定即可啟用追蹤匯出與自動 W3C Trace Context 傳播。
 
 ```python
 from copilot import CopilotClient, SubprocessConfig
@@ -457,21 +457,21 @@ client = CopilotClient(SubprocessConfig(
 ))
 ```
 
-**TelemetryConfig options:**
+**TelemetryConfig 選項：**
 
-- `otlp_endpoint` (str): OTLP HTTP endpoint URL
-- `file_path` (str): File path for JSON-lines trace output
-- `exporter_type` (str): `"otlp-http"` or `"file"`
-- `source_name` (str): Instrumentation scope name
-- `capture_content` (bool): Whether to capture message content
+- `otlp_endpoint` (str): OTLP HTTP 端點 URL
+- `file_path` (str): JSON-lines 追蹤輸出檔案路徑
+- `exporter_type` (str): `"otlp-http"` 或 `"file"`
+- `source_name` (str): 儀表化範圍名稱
+- `capture_content` (bool): 是否擷取訊息內容
 
-Trace context (`traceparent`/`tracestate`) is automatically propagated between the SDK and CLI on `create_session`, `resume_session`, and `send` calls, and inbound when the CLI invokes tool handlers.
+追蹤脈絡（`traceparent`/`tracestate`）會在 `create_session`、`resume_session` 與 `send` 呼叫時於 SDK 與 CLI 之間自動傳播，並在 CLI 呼叫工具處理器時向內傳遞。
 
-Install with telemetry extras: `pip install copilot-sdk[telemetry]` (provides `opentelemetry-api`)
+以遙測擴充安裝：`pip install copilot-sdk[telemetry]`（提供 `opentelemetry-api`）
 
-## User Input Requests
+## 使用者輸入請求
 
-Enable the agent to ask questions to the user using the `ask_user` tool by providing an `on_user_input_request` handler:
+提供 `on_user_input_request` 處理器即可啟用 `ask_user` 工具，讓代理程式向使用者提問：
 
 ```python
 async def handle_user_input(request, invocation):
@@ -495,9 +495,9 @@ session = await client.create_session({
 })
 ```
 
-## Session Hooks
+## 工作階段鉤子
 
-Hook into session lifecycle events by providing handlers in the `hooks` configuration:
+透過在 `hooks` 設定提供處理器，掛接工作階段生命週期事件：
 
 ```python
 async def on_pre_tool_use(input, invocation):
@@ -549,16 +549,16 @@ session = await client.create_session({
 })
 ```
 
-**Available hooks:**
+**可用鉤子：**
 
-- `on_pre_tool_use` - Intercept tool calls before execution. Can allow/deny or modify arguments.
-- `on_post_tool_use` - Process tool results after execution. Can modify results or add context.
-- `on_user_prompt_submitted` - Intercept user prompts. Can modify the prompt before processing.
-- `on_session_start` - Run logic when a session starts or resumes.
-- `on_session_end` - Cleanup or logging when session ends.
-- `on_error_occurred` - Handle errors with retry/skip/abort strategies.
+- `on_pre_tool_use` - 在執行前攔截工具呼叫。可允許/拒絕或修改參數。
+- `on_post_tool_use` - 在執行後處理工具結果。可修改結果或新增脈絡。
+- `on_user_prompt_submitted` - 攔截使用者提示。在處理前可修改提示內容。
+- `on_session_start` - 工作階段開始或恢復時執行邏輯。
+- `on_session_end` - 工作階段結束時清理或記錄。
+- `on_error_occurred` - 以重試/略過/中止策略處理錯誤。
 
-## Requirements
+## 需求
 
-- Python 3.11+
-- GitHub Copilot CLI installed and accessible
+- Python 3.11+（或更新）
+- 已安裝 GitHub Copilot CLI 並可存取

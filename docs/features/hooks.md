@@ -1,10 +1,10 @@
-# Working with Hooks
+# 使用鉤子
 
-Hooks let you plug custom logic into every stage of a Copilot session — from the moment it starts, through each user prompt and tool call, to the moment it ends. This guide walks through practical use cases so you can ship permissions, auditing, notifications, and more without modifying the core agent behavior.
+鉤子讓你在 Copilot 工作階段的每個階段插入自訂邏輯—從開始、每次使用者提示與工具呼叫，到結束。此指南將帶你走過實用情境，讓你在不改動核心代理程式行為的情況下實現權限控管、稽核、通知等功能。
 
-## Overview
+## 概覽
 
-A hook is a callback you register once when creating a session. The SDK invokes it at a well-defined point in the conversation lifecycle, passes contextual input, and optionally accepts output that modifies the session's behavior.
+鉤子是你在建立工作階段時註冊的一次性回呼。SDK 會在對話生命週期的明確時點呼叫它，傳入脈絡輸入，並視需要接受輸出以修改工作階段行為。
 
 ```mermaid
 flowchart LR
@@ -19,20 +19,20 @@ flowchart LR
     D -.->|error| H
 ```
 
-| Hook | When it fires | What you can do |
+| 鉤子 | 觸發時機 | 你可以做什麼 |
 |------|---------------|-----------------|
-| [`onSessionStart`](../hooks/session-lifecycle.md#session-start) | Session begins (new or resumed) | Inject context, load preferences |
-| [`onUserPromptSubmitted`](../hooks/user-prompt-submitted.md) | User sends a message | Rewrite prompts, add context, filter input |
-| [`onPreToolUse`](../hooks/pre-tool-use.md) | Before a tool executes | Allow / deny / modify the call |
-| [`onPostToolUse`](../hooks/post-tool-use.md) | After a tool returns | Transform results, redact secrets, audit |
-| [`onSessionEnd`](../hooks/session-lifecycle.md#session-end) | Session ends | Clean up, record metrics |
-| [`onErrorOccurred`](../hooks/error-handling.md) | An error is raised | Custom logging, retry logic, alerts |
+| [`onSessionStart`](../hooks/session-lifecycle.md#session-start) | 工作階段開始（新建或恢復） | 注入脈絡、載入偏好設定 |
+| [`onUserPromptSubmitted`](../hooks/user-prompt-submitted.md) | 使用者送出訊息 | 改寫提示、補充脈絡、過濾輸入 |
+| [`onPreToolUse`](../hooks/pre-tool-use.md) | 工具執行前 | 允許 / 拒絕 / 修改呼叫 |
+| [`onPostToolUse`](../hooks/post-tool-use.md) | 工具回傳後 | 轉換結果、遮蔽機密、稽核 |
+| [`onSessionEnd`](../hooks/session-lifecycle.md#session-end) | 工作階段結束 | 清理、記錄指標 |
+| [`onErrorOccurred`](../hooks/error-handling.md) | 發生錯誤 | 自訂記錄、重試邏輯、告警 |
 
-All hooks are **optional** — register only the ones you need. Returning `null` (or the language equivalent) from any hook tells the SDK to continue with default behavior.
+所有鉤子皆為 **選用** — 只註冊你需要的即可。從任何鉤子回傳 `null`（或語言等價值）會讓 SDK 依預設行為繼續。
 
-## Registering Hooks
+## 註冊鉤子
 
-Pass a `hooks` object when you create (or resume) a session. Every example below follows this pattern.
+在建立（或恢復）工作階段時傳入 `hooks` 物件。以下所有範例皆採此模式。
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -195,15 +195,15 @@ var session = await client.CreateSessionAsync(new SessionConfig
 
 </details>
 
-> **Tip:** Every hook handler receives an `invocation` parameter containing the `sessionId`, which is useful for correlating logs and maintaining per-session state.
+> **提示：** 每個鉤子處理器都會收到 `invocation` 參數，其中包含 `sessionId`，可用來關聯記錄與維護每個工作階段的狀態。
 
 ---
 
-## Use Case: Permission Control
+## 使用情境：權限控管
 
-Use `onPreToolUse` to build a permission layer that decides which tools the agent may run, what arguments are allowed, and whether the user should be prompted before execution.
+使用 `onPreToolUse` 建立權限層，決定代理程式可執行哪些工具、允許哪些參數，以及是否在執行前要求使用者確認。
 
-### Allow-list a safe set of tools
+### 允許清單安全工具
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -380,7 +380,7 @@ var session = await client.CreateSessionAsync(new SessionConfig
 
 </details>
 
-### Restrict file access to specific directories
+### 限制檔案存取到特定目錄
 
 ```typescript
 const ALLOWED_DIRS = ["/home/user/projects", "/tmp"];
@@ -407,7 +407,7 @@ const session = await client.createSession({
 });
 ```
 
-### Ask the user before destructive operations
+### 在破壞性操作前詢問使用者
 
 ```typescript
 const DESTRUCTIVE_TOOLS = ["delete_file", "shell", "bash"];
@@ -425,15 +425,15 @@ const session = await client.createSession({
 });
 ```
 
-Returning `"ask"` delegates the decision to the user at runtime — useful for destructive actions where you want a human in the loop.
+回傳 `"ask"` 會把決策交給執行時的使用者—這對破壞性操作很有用，確保人類在迴圈中。
 
 ---
 
-## Use Case: Auditing & Compliance
+## 使用情境：稽核與合規
 
-Combine `onPreToolUse`, `onPostToolUse`, and the session lifecycle hooks to build a complete audit trail that records every action the agent takes.
+結合 `onPreToolUse`、`onPostToolUse` 與工作階段生命週期鉤子，建立完整的稽核軌跡，記錄代理程式的每個動作。
 
-### Structured audit log
+### 結構化稽核記錄
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -581,7 +581,7 @@ session = await client.create_session({
 
 </details>
 
-### Redact secrets from tool results
+### 從工具結果遮蔽機密
 
 ```typescript
 const SECRET_PATTERNS = [
@@ -609,11 +609,11 @@ const session = await client.createSession({
 
 ---
 
-## Use Case: Notifications & Sounds
+## 使用情境：通知與音效
 
-Hooks fire in your application's process, so you can trigger any side-effect — desktop notifications, sounds, Slack messages, or webhook calls.
+鉤子會在你的應用程式行程中觸發，因此你可以引發任何副作用—桌面通知、音效、Slack 訊息或 webhook 呼叫。
 
-### Desktop notification on session events
+### 工作階段事件的桌面通知
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -677,7 +677,7 @@ session = await client.create_session({
 
 </details>
 
-### Play a sound when a tool finishes
+### 工具完成時播放音效
 
 ```typescript
 import { exec } from "node:child_process";
@@ -698,7 +698,7 @@ const session = await client.createSession({
 });
 ```
 
-### Post to Slack on errors
+### 發生錯誤時發送到 Slack
 
 ```typescript
 const SLACK_WEBHOOK_URL = process.env.SLACK_WEBHOOK_URL!;
@@ -724,11 +724,11 @@ const session = await client.createSession({
 
 ---
 
-## Use Case: Prompt Enrichment
+## 使用情境：提示補強
 
-Use `onSessionStart` and `onUserPromptSubmitted` to automatically inject context so users don't have to repeat themselves.
+使用 `onSessionStart` 與 `onUserPromptSubmitted` 自動注入脈絡，讓使用者無需重複說明。
 
-### Inject project metadata at session start
+### 在工作階段開始時注入專案中繼資料
 
 ```typescript
 const session = await client.createSession({
@@ -750,7 +750,7 @@ const session = await client.createSession({
 });
 ```
 
-### Expand shorthand commands in prompts
+### 在提示中展開快捷指令
 
 ```typescript
 const SHORTCUTS: Record<string, string> = {
@@ -778,11 +778,11 @@ const session = await client.createSession({
 
 ---
 
-## Use Case: Error Handling & Recovery
+## 使用情境：錯誤處理與復原
 
-The `onErrorOccurred` hook gives you a chance to react to failures — whether that means retrying, notifying a human, or gracefully shutting down.
+`onErrorOccurred` 鉤子讓你有機會回應失敗—無論是重試、通知人員或優雅地關閉。
 
-### Retry transient model errors
+### 重試暫時性模型錯誤
 
 ```typescript
 const session = await client.createSession({
@@ -802,7 +802,7 @@ const session = await client.createSession({
 });
 ```
 
-### Friendly error messages
+### 友善錯誤訊息
 
 ```typescript
 const FRIENDLY_MESSAGES: Record<string, string> = {
@@ -825,9 +825,9 @@ const session = await client.createSession({
 
 ---
 
-## Use Case: Session Metrics
+## 使用情境：工作階段指標
 
-Track how long sessions run, how many tools are invoked, and why sessions end — useful for dashboards and cost monitoring.
+追蹤工作階段執行時間、工具呼叫次數與結束原因—對儀表板與成本監控很有用。
 
 <details open>
 <summary><strong>Node.js / TypeScript</strong></summary>
@@ -920,9 +920,9 @@ session = await client.create_session({
 
 ---
 
-## Combining Hooks
+## 組合鉤子
 
-Hooks compose naturally. A single `hooks` object can handle permissions **and** auditing **and** notifications — each hook does its own job.
+鉤子可自然組合。單一 `hooks` 物件即可同時處理權限 **與** 稽核 **與** 通知—每個鉤子各司其職。
 
 ```typescript
 const session = await client.createSession({
@@ -955,34 +955,34 @@ const session = await client.createSession({
 });
 ```
 
-## Best Practices
+## 最佳實務
 
-1. **Keep hooks fast.** Every hook runs inline — slow hooks delay the conversation. Offload heavy work (database writes, HTTP calls) to a background queue when possible.
+1. **保持鉤子快速。** 每個鉤子都在主流程內執行—慢鉤子會延遲對話。盡可能將耗時工作（資料庫寫入、HTTP 呼叫）移到背景佇列。
 
-2. **Return `null` when you have nothing to change.** This tells the SDK to proceed with defaults and avoids unnecessary object allocation.
+2. **無需變更時回傳 `null`。** 這會讓 SDK 依預設行為繼續，並避免不必要的物件配置。
 
-3. **Be explicit with permission decisions.** Returning `{ permissionDecision: "allow" }` is clearer than returning `null`, even though both allow the tool.
+3. **明確指定權限決策。** 回傳 `{ permissionDecision: "allow" }` 比回傳 `null` 更清楚，即使兩者都允許工具。
 
-4. **Don't swallow critical errors.** It's fine to suppress recoverable tool errors, but always log or alert on unrecoverable ones.
+4. **不要吞掉重大錯誤。** 抑制可恢復的工具錯誤可以，但不可恢復錯誤務必記錄或告警。
 
-5. **Use `additionalContext` instead of `modifiedPrompt` when possible.** Appending context preserves the user's original intent while still guiding the model.
+5. **可用 `additionalContext` 時就不要用 `modifiedPrompt`。** 附加脈絡可保留使用者原意，同時引導模型。
 
-6. **Scope state by session ID.** If you track per-session data, key it on `invocation.sessionId` and clean up in `onSessionEnd`.
+6. **以工作階段 ID 管理狀態。** 若追蹤每個工作階段的資料，請用 `invocation.sessionId` 作為索引，並在 `onSessionEnd` 清理。
 
-## Reference
+## 參考
 
-For full type definitions, input/output field tables, and additional examples for every hook, see the API reference:
+如需完整型別定義、輸入/輸出欄位表與每個鉤子的更多範例，請參考 API 文件：
 
-- [Hooks Overview](../hooks/index.md)
-- [Pre-Tool Use](../hooks/pre-tool-use.md)
-- [Post-Tool Use](../hooks/post-tool-use.md)
-- [User Prompt Submitted](../hooks/user-prompt-submitted.md)
-- [Session Lifecycle](../hooks/session-lifecycle.md)
-- [Error Handling](../hooks/error-handling.md)
+- [鉤子總覽](../hooks/index.md)
+- [工具使用前](../hooks/pre-tool-use.md)
+- [工具使用後](../hooks/post-tool-use.md)
+- [使用者提示已送出](../hooks/user-prompt-submitted.md)
+- [工作階段生命週期](../hooks/session-lifecycle.md)
+- [錯誤處理](../hooks/error-handling.md)
 
-## See Also
+## 另請參考
 
-- [Getting Started](../getting-started.md)
-- [Custom Agents & Sub-Agent Orchestration](./custom-agents.md)
-- [Streaming Session Events](./streaming-events.md)
-- [Debugging Guide](../troubleshooting/debugging.md)
+- [入門指南](../getting-started.md)
+- [自訂代理程式與子代理程式編排](./custom-agents.md)
+- [串流工作階段事件](./streaming-events.md)
+- [除錯指南](../troubleshooting/debugging.md)
